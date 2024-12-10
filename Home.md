@@ -303,11 +303,20 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 # - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
 
+### Convert the `.FNA` files to `.fasta`
+Before proceeding to alignments and filtering them, you must convert the `.FNA` files to `.fasta` format. Thus, you avoid further troubleshooting! To convert `.FNA` files to `.fasta` format, you can use a simple Bash script (7FNAtoFASTA.bash). `.FNA` files are typically used to store DNA sequences in FASTA format, but if they're not recognized as .fasta files by certain tools or workflows, you can rename them to the .fasta extension. The conversion process typically involves just renaming the file extension, assuming the content is already in a valid FASTA format.
+
+```
+for file in *.FNA; do
+    mv "$file" "${file%.FNA}.fasta"
+done
+```
+
 # After the HybPiper: alignment and cleaning
 This step in your phylogenomic analyses is critical and should be carried out carefully. It will affect all the rest of your downstream analyses and inferences.
 
 ## Alignment
-This script is designed to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm; [MAFFT software](https://mafft.cbrc.jp/alignment/software/)) on each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is chosen for its ability to provide an accurate alignment, with settings that adjust the sequence direction and allow for a maximum of 1000 iterations. The provided Bash script performs the following (7mafft.bash).
+This script is designed to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm; [MAFFT software](https://mafft.cbrc.jp/alignment/software/)) on each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is chosen for its ability to provide an accurate alignment, with settings that adjust the sequence direction and allow for a maximum of 1000 iterations. The provided Bash script performs the following (8mafft.bash).
 
 ```
 #!/bin/bash
@@ -338,8 +347,8 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 # Output file with aligned sequences will be saved in the '/path/mafft/' directory with the suffix '_alM.fasta'
 ```
 
-###  Cleaning the "_R_" (in front of taxa name)
-To address this step, you'll need to follow the below instructions to identify and remove the undesired "_R_" in front of the names of taxa in the wrong sequence direction after performing the alignment. The provided Python script performs the following (8clean_R_.py):
+###  Cleaning the `_R_` (in front of taxa name)
+To address this step, you'll need to follow the below instructions to identify and remove the undesired `_R_` in front of the names of taxa in the wrong sequence direction after performing the alignment. The provided Python script performs the following (9clean_R_.py):
 
 ```
 import os
