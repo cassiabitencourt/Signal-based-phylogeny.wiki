@@ -62,7 +62,7 @@ for f in *_R*.fastq.gz; do
 done > raw_reads_summary_after_rename.txt
 ```
 
-# Pre-analysis data QC: FastQC, Trimmomatic, and File preparation
+# Pre-analysis: FastQC, Trimmomatic, and file preparation
 ## Quality control with FastQC and MultiQC
 This script performs quality control (QC) checks on raw sequencing data using FastQC and summarises the results using MultiQC. The process ensures that data quality meets standards before proceeding with further analyses. The provided Bash script performs the following (1check_quality_sequencing.bash):
 
