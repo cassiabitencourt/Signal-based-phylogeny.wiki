@@ -45,7 +45,7 @@ for old_name, new_name in rename_dict.items():
         print(f"File not found: {old_name}")
 ```
 
-## Checking the Number of Reads in Raw Data
+## Checking the number of reads in raw data
 Before proceeding to downstream analyses, evaluating the number of reads in your raw data is essential to avoid rogue taxa. This step lets you determine which files meet your threshold for further processing. Files with more than 50,000 reads are retained for downstream quality checks. However, after making a dirty tree, including everything, you may be able to include files with at least 40,000 reads based on your tests and if they were placed in a reliable position. The provided Bash script performs the following (0Count_raw_reads.bash):
 
 * Iterates through all raw FASTQ files (*_R*.fastq.gz) in the directory.
@@ -62,7 +62,7 @@ for f in *_R*.fastq.gz; do
 done > raw_reads_summary_after_rename.txt
 ```
 
-## Quality Control with FastQC and MultiQC
+## Quality control with FastQC and MultiQC
 This script performs quality control (QC) checks on raw sequencing data using FastQC and summarises the results using MultiQC. The process ensures that data quality meets standards before proceeding with further analyses. The provided Bash script performs the following (1check_quality_sequencing.bash):
 
 * FastQC ensures that sequencing data meets quality thresholds
@@ -148,8 +148,87 @@ multiqc /path/Apocynaceae_allraw_2024/trimmed_files
 # Look at the FastQC results and decide if further actions are needed
 # This part is left to be implemented by you as it depends on your specific requirements
 ```
+Note: If preferred, it may be helpful to repeat the quality checking after trimming (refer to "Quality Control with FastQC and MultiQC" above).
 
+## List of files for downstream analyses
+To obtain a list of all files in a folder using Linux, you can use the ls command with the -a option. This option lists all files, including hidden files, in the specified directory. Also, you can save the output of the ls command to a text file using output redirection. Here's how you can do it:
+``` 
+ls -a /path/to/folder
+ls -a /path/to/folder > Apocynaceae_all_files.txt
+```
 
+To remove duplicate lines (names) from a text file in Linux, you can use the sort and uniq commands. However, please note that some manual editing, such as removing file extensions, will be necessary in advance. For example: delete all "_R1_Tpaired.fastq.gz" or "_R2_Tpaired.fastq.gz". After you make it, here’s how you can do it:
+
+```
+sort Apocynaceae_all_files.txt | uniq > Apocynaceae_all_uniquenames.txt
+```
+This final file will be required for the subsequent steps.
+
+#  Using HybPiper
+From this point onwards, you will need HybPiper to complete the subsequent steps. For detailed information on installation and usage, please take a look at the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource provides comprehensive guidance on setting up the software, running analyses and interpreting results.
+
+## Assemble
+This script runs a "hybPiper assemble" of targeted loci for a set of samples using the Angiosperms353 bait set (see https://academic.oup.com/sysbio/article/68/4/594/5237557). The workflow includes handling temporary data storage, processing each sample in parallel, and copying the results to a persistent directory. The provided Bash script performs the following (4assemble_HybPiper.bash).
+
+* Each sample results in a folder containing subfolders for each gene, with concatenated exon sequences
+* The results are successfully transferred to a permanent location to avoid deletion from the temporary scratch storage
+* This script ensures efficient parallel processing of multiple samples, handles large volumes of temporary data, and ensures that results are saved before the job ends
+
+```
+#!/bin/bash
+#
+#SBATCH--chdir=/path/assembly
+#SBATCH --job-name=assemble
+#SBATCH --partition=long
+#SBATCH --array=1-353%10   
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=10
+#SBATCH --mem=28G
+#SBATCH --mail-user=email@kew.org
+#SBATCH --mail-type=END,FAIL
+
+# Output the current task ID from the job array
+echo $SLURM_ARRAY_TASK_ID
+
+# Extract the sample name for the current task
+name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Apocynaceae_all_uniquenames.txt)
+
+# Print the sample name to verify correctness
+echo $name
+
+# Notes about temporary storage:
+# HybPiper generates many temporary files and directories. These are stored in local scratch space ($TMPDIR), which is deleted after the job completes.
+# Results must be copied to a permanent directory before the job ends to prevent data loss.
+# Documentation: https://help.cropdiversity.ac.uk/data-storage.html#local-scratch
+
+# Change to the local scratch directory
+cd $TMPDIR
+
+# --- Optional Step: Unzipping Files ---
+# If trimmed read files are compressed, they need to be unzipped first. Uncomment the following line if necessary:
+# parallel -j12 "gunzip {}" ::: *.fastq.gz
+
+# --- Run HybPiper ---
+# HybPiper is used to assemble targeted loci for the current sample.
+hybpiper assemble \
+  -t_aa /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.pep \  # Input target sequences in protein format
+  --readfiles /path/trimmed_file/"$name"_R1_Tpaired.fastq.gz /path/trimmed_file/"$name"_R2_Tpaired.fastq.gz \  # Input paired-end reads for the sample
+  --prefix $name \                       # Prefix for output files, using the sample name
+  --diamond \                            # Use DIAMOND aligner for protein-level alignment
+  --diamond_sensitivity mid-sensitive \  # Sets the alignment sensitivity level
+  --cov_cutoff 8 \                       # Minimum coverage threshold for including loci
+  --run_intronerate \                    # Run Intronerate to identify intron-exon boundaries
+  --cpu ${SLURM_CPUS_PER_TASK}           # Allocates CPU resources based on the SLURM configuration
+
+# At this stage, HybPiper creates a folder for each sample, with subfolders containing concatenated exon sequences for each gene.
+
+# --- Copy Results Back ---
+# Copy folders and files from the local scratch directory to the permanent directory to avoid data loss
+parallel 'cp -r {} /path/assembly/' ::: *  # Copy all folders
+parallel 'cp {} /path/assembly/' ::: *    # Copy all files
+```
+
+## 
 
 ## Author
 Cassia Bitencourt
@@ -162,4 +241,4 @@ Feel free to get in touch: c.bitencourt@kew.org
 
 Citation: xxxxx
 
-I greatly appreciate the help and tips Sidonie Bellot, Mohammad Vatanparast, and Oscar Perez Escobar provided in debugging this workflow. Thank you, my friends!
+I greatly appreciate the help and tips Sidonie Bellot, Mohammad Vatanparast, Oscar Perez Escobar and Rowan Schley provided in debugging this workflow. Thank you, my friends!
