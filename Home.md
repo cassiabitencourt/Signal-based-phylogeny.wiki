@@ -9,7 +9,7 @@ The first step ensures consistent file naming based on mappings provided in an E
 
 ### Input:
 * An Excel file with old_names and new_names columns.
-* A folder containing files to be renamed.
+* A folder containing R1 and R2 files to be renamed.
 
 ### Output:
 * Just so you know - files in the target folder are renamed according to the Excel file mappings.
@@ -197,7 +197,7 @@ name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts
 echo $name
 
 # Notes about temporary storage:
-# HybPiper generates many temporary files and directories. These are stored in local scratch space ($TMPDIR), which is deleted after the job completes.
+# HybPiper generates many temporary files and directories. These are stored in local scratch space ($TMPDIR), which is deleted after the job is completed.
 # Results must be copied to a permanent directory before the job ends to prevent data loss.
 # Documentation: https://help.cropdiversity.ac.uk/data-storage.html#local-scratch
 
@@ -258,12 +258,14 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 # Explanation of parameters:
 # - `retrieve_sequences`: A HybPiper command to extract sequences for the specified targets (e.g., DNA, protein).
 # - `--targetfile_dna`: Path to the reference file containing target gene sequences in DNA format.
-# - `--sample_names`: File containing a list of sample names for retrieving sequences.
-# - `--fasta_dir`: Directory where retrieved FASTA files will be saved. Each gene will have its own FASTA file.
+# - `--sample_names`: File containing sample names for retrieving sequences.
+# - `--fasta_dir`: The directory where FASTA files are retrieved will be saved. Each gene will have its own FASTA file.
 # - `--stats_file`: Generates a summary file containing recovery statistics for each gene and sample.
 # - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
 The output includes individual gene FASTA files and a summary of gene recovery statistics needed for the next step.
+
+## 
 
 ## Author
 Cassia Bitencourt
@@ -276,4 +278,4 @@ Feel free to get in touch: c.bitencourt@kew.org
 
 Citation: xxxxx
 
-I greatly appreciate the help and tips Sidonie Bellot, Mohammad Vatanparast, Oscar Perez Escobar and Rowan Schley provided in debugging this workflow. Thank you, my friends!
+I greatly appreciate the help and tips Sidonie Bellot, Mohammad Vatanparast, Oscar Perez Escobar, and Rowan Schley provided while debugging this workflow. Thank you, my friends!
