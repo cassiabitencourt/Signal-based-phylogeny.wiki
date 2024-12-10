@@ -149,9 +149,16 @@ multiqc /path/Apocynaceae_allraw_2024/trimmed_files
 # This part is left to be implemented by you as it depends on your specific requirements
 ```
 
-## Author
 
-Cassia Bitencourt. Royal Botanic Gardens, Kew. Feel free to get in touch: c.bitencourt@kew.org
+
+## Author
+Cassia Bitencourt
+
+Future Leader Fellow, Priority 2 - Trait, Diversity and Function
+
+Royal Botanic Gardens, Kew 
+
+Feel free to get in touch: c.bitencourt@kew.org
 
 Citation: xxxxx
 
