@@ -71,15 +71,17 @@ This script performs quality control (QC) checks on raw sequencing data using Fa
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/Apocynaceae_allraw_2024
-#SBATCH --job-name=fastqc
-#SBATCH --partition=long
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=4G
-#SBATCH --export=ALL
-#SBATCH --mail-user=email@kew.org
-#SBATCH --mail-type=END,FAIL
+# SLURM Directives for Configuring the Job
+
+#SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the input raw data files are located
+#SBATCH --job-name=fastqc                      # Names the job as "fastqc"
+#SBATCH --partition=long                       # Specifies the "long" partition for jobs requiring extended runtime
+#SBATCH --ntasks=1                             # Allocates one task for the job (since FastQC runs as a single task per file)
+#SBATCH --cpus-per-task=4                      # Allocates cores per task to speed up the FastQC analysis
+#SBATCH --mem=4G                               # Allocates memory for the job
+#SBATCH --export=ALL                           # Exports all environment variables to the job
+#SBATCH --mail-user=email@kew.org              # Email address for notifications about job status
+#SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
 
 # Run FastQC on all FASTQ files in the current directory
 for f in *.fastq.gz; 
@@ -114,14 +116,16 @@ This script performs read trimming using Trimmomatic, a tool for removing low-qu
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/Apocynaceae_allraw_2024
-#SBATCH --job-name=trimmomatic
-#SBATCH --partition=himem
-#SBATCH --ntasks=2
-#SBATCH --cpus-per-task=4  # Match NUM_THREADS
-#SBATCH --mem=24G
-#SBATCH --mail-user=email@kew.org
-#SBATCH --mail-type=END,FAIL
+# SLURM Directives for Configuring the Job
+
+#SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the raw data files are located
+#SBATCH --job-name=trimmomatic                 # Names the job as "trimmomatic"
+#SBATCH --partition=himem                      # Specifies the "himem" partition for jobs that require a large amount of memory
+#SBATCH --ntasks=2                             # Allocates two tasks for the job (since Trimmomatic can run multiple tasks in parallel)
+#SBATCH --cpus-per-task=4                      # Allocates cores per task to optimize processing (this matches with NUM_THREADS in the script)
+#SBATCH --mem=24G                              # Allocates memory for the job
+#SBATCH --mail-user=email@kew.org              # Email address for notifications about job status
+#SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
 
 # Define the number of threads to use for Trimmomatic
 NUM_THREADS=4  # Adjust this based on the optimal performance observed during testing
@@ -177,15 +181,18 @@ This script runs a "hybPiper assemble" of targeted loci for a set of samples usi
 ```
 #!/bin/bash
 #
-#SBATCH--chdir=/path/assembly
-#SBATCH --job-name=assemble
-#SBATCH --partition=long
-#SBATCH --array=1-353%10   
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=10
-#SBATCH --mem=28G
-#SBATCH --mail-user=email@kew.org
-#SBATCH --mail-type=END,FAIL
+# SLURM Directives for Configuring the Job
+
+#SBATCH --chdir=/path/assembly     # Sets the working directory for the job to '/path/assembly'
+#SBATCH --job-name=assemble        # Names the job as "assemble"
+#SBATCH --partition=long           # Specifies the "long" partition for jobs that are expected to run for extended periods
+#SBATCH --array=1-353%10           # Creates an array of jobs (1 to 353), with a maximum of 10 jobs running in parallel at once
+#SBATCH --ntasks=1                 # Allocates task for each array job (each array element will be processed individually)
+#SBATCH --cpus-per-task=10         # Allocates CPU cores per task to allow for parallel processing
+#SBATCH --mem=28G                  # Allocates memory for the job to ensure adequate resources for memory-heavy tasks
+#SBATCH --mail-user=email@kew.org  # Specifies the email address for receiving notifications about the job status
+#SBATCH --mail-type=END,FAIL       # Sends email notifications when the job ends or fails
+
 
 # Output the current task ID from the job array
 echo $SLURM_ARRAY_TASK_ID
@@ -242,7 +249,7 @@ This step generates a summary of assembly statistics for the targeted genes, pro
 #SBATCH --ntasks=1                     # Allocates one task for the job
 #SBATCH --cpus-per-task=10             # Allocates CPU cores for the task
 #SBATCH --mem=24G                      # Allocates memory
-#SBATCH --mail-user=email@kew.org  # Email address for job notifications
+#SBATCH --mail-user=email@kew.org      # Email address for job notifications
 #SBATCH --mail-type=END,FAIL           # Sends notifications when the job ends or fails
 
 # --- Generate Statistics Using HybPiper ---
