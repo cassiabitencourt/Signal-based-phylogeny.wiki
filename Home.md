@@ -1,5 +1,5 @@
 # Introduction
-This repository provides a phylogenomic pipeline to streamline file management and data preparation for evolutionary analysis. Just so you know, all the codes below are within the folder scripts.
+This repository provides a phylogenomic pipeline to streamline file management and data preparation for evolutionary analysis. The methods below were used for the Apocynaceae paper (link to the DOI), and so the examples follow our folder/files setup. All the codes below are within the folder scripts.
 
 ## In the scratch
 The first step ensures consistent file naming based on mappings provided in an Excel file. Using Python, the script (rename_fastq.py):
