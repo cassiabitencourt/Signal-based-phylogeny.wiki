@@ -1,7 +1,7 @@
 # Introduction
 This repository provides a phylogenomic pipeline to streamline file management and data preparation for evolutionary analysis. The methods below were used for the Apocynaceae paper (link to the DOI), and so the examples follow our folder/files setup. All the codes below are placed in the folder called scripts and mostly written as slurm job files for submission as required by the UKCropDiversity-HPC (see this link: https://doi.org/10.1002/ppp3.10607). To better understand the slurm job scheduling system, please check here: https://slurm.schedmd.com/sbatch.html. Finally, for the memory and CPU setting up, we suggest you run each job as a test first - for example, five files. After the job is finished, you will receive an email showing how much memory you asked for and how much you used - so you will be able to adjust your slum settings. Remember, this quantity can vary between files and so it is better to extrapolate a little bit but only a little. The HPC community will thank you for the best practice!
 
-# Raw data manipulation
+## Raw data manipulation
 The first step ensures consistent file naming based on mappings provided in an Excel file. Using Python, the script (rename_fastq.py):
 
 * Reads the Excel file (Table_Apocynaceae_names.xlsx) containing columns old_names and new_names.
