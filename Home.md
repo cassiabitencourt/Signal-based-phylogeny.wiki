@@ -236,7 +236,7 @@ parallel 'cp -r {} /path/assembly/' ::: *  # Copy all folders
 parallel 'cp {} /path/assembly/' ::: *    # Copy all files
 ```
 
-## HybPiper Stats
+## HybPiper stats
 This step generates a summary of assembly statistics for the targeted genes, providing insights into the quality and completeness of the gene recovery process. The statistics can help identify any problematic samples or genes before proceeding to downstream analyses. The provided Bash script performs the following (5stats.bash):
 
 ```
@@ -267,7 +267,7 @@ hybpiper stats \
 # - `/path/scripts/Apocynaceae_all_uniquenames.txt`: Text file containing the list of unique sample names to include in the analysis.
 ```
 
-## Retrieve Genes
+## Retrieve genes
 This step makes the retrieval of gene sequences assembled by the hybpiper assemble command. Hopefully, you will obtain a good retrieve for the 353 genes and all taxa in your sampling, but this is only sometimes the rule. You will often get fewer genes and fewer taxa, mainly when sampled from herbarium. This is because this script applies a recovery threshold to ensure high-quality data is used for downstream analyses. The output includes individual gene FASTA files and a summary of gene recovery statistics. The provided Bash script performs the following (6retrieve_sequences.bash).
 
 ```
