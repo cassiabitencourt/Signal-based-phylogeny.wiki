@@ -302,7 +302,7 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 # - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
 
-### After the HybPiper: alignment and cleaning
+# After the HybPiper: alignment and cleaning
 
 
 ## Author
