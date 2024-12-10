@@ -338,8 +338,8 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 # Output file with aligned sequences will be saved in the '/path/mafft/' directory with the suffix '_alM.fasta'
 ```
 
-###  Cleaning the _R_ (in front of taxa name)
-To address this step, you'll need to follow the below instructions to identify and remove the undesired _R_ in front of the names of taxa in the wrong sequence direction after performing the alignment. The provided Python script performs the following (8clean_R_.py):
+###  Cleaning the "_R_" (in front of taxa name)
+To address this step, you'll need to follow the below instructions to identify and remove the undesired "_R_" in front of the names of taxa in the wrong sequence direction after performing the alignment. The provided Python script performs the following (8clean_R_.py):
 
 ```
 import os
