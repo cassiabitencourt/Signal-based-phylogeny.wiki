@@ -228,8 +228,39 @@ parallel 'cp -r {} /path/assembly/' ::: *  # Copy all folders
 parallel 'cp {} /path/assembly/' ::: *    # Copy all files
 ```
 
+## HybPiper Stats
+This step generates a summary of assembly statistics for the targeted genes, providing insights into the quality and completeness of the gene recovery process. The statistics can help identify any problematic samples or genes before proceeding to downstream analyses. The provided Bash script performs the following (5stats.bash):
+
+```
+#!/bin/bash
+#
+# SLURM directives for configuring the job
+
+#SBATCH--chdir=/path/assembly          # Sets the working directory for the job
+#SBATCH --job-name=stats               # Names the job "stats"
+#SBATCH --partition=long               # Specifies the "long" partition for jobs requiring extended runtime
+#SBATCH --ntasks=1                     # Allocates one task for the job
+#SBATCH --cpus-per-task=10             # Allocates CPU cores for the task
+#SBATCH --mem=24G                      # Allocates memory
+#SBATCH --mail-user=email@kew.org  # Email address for job notifications
+#SBATCH --mail-type=END,FAIL           # Sends notifications when the job ends or fails
+
+# --- Generate Statistics Using HybPiper ---
+# This step computes assembly statistics for the targeted genes using HybPiper.
+
+hybpiper stats \
+  -t_aa /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.pep \  # Path to the target amino acid reference sequences
+  gene /path/scripts/Apocynaceae_all_uniquenames.txt                                     # Gene type and list of sample names
+
+# Explanation of Key Commands:
+# - `hybpiper stats`: A HybPiper command to generate assembly statistics for targeted genes.
+# - `-t_aa`: Specifies the reference target sequences in amino acid format.
+# - `gene`: Indicates that the statistics should be calculated for gene sequences.
+# - `/path/scripts/Apocynaceae_all_uniquenames.txt`: Text file containing the list of unique sample names to include in the analysis.
+```
+
 ## Retrieve Genes
-This step makes the retrieval of gene sequences assembled by the hybpiper assemble command. Hopefully, you will obtain a good retrieve for the 353 genes and all taxa in your sampling, but this is only sometimes the rule. You will often get fewer genes and fewer taxa, mainly when sampled from herbarium. This is because this script applies a recovery threshold to ensure high-quality data is used for downstream analyses. The provided Bash script performs the following (5retrieve_sequences.bash).
+This step makes the retrieval of gene sequences assembled by the hybpiper assemble command. Hopefully, you will obtain a good retrieve for the 353 genes and all taxa in your sampling, but this is only sometimes the rule. You will often get fewer genes and fewer taxa, mainly when sampled from herbarium. This is because this script applies a recovery threshold to ensure high-quality data is used for downstream analyses. The output includes individual gene FASTA files and a summary of gene recovery statistics. The provided Bash script performs the following (6retrieve_sequences.bash).
 
 ```
 #!/bin/bash
@@ -263,9 +294,8 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 # - `--stats_file`: Generates a summary file containing recovery statistics for each gene and sample.
 # - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
-The output includes individual gene FASTA files and a summary of gene recovery statistics needed for the next step.
 
-## 
+### 
 
 ## Author
 Cassia Bitencourt
