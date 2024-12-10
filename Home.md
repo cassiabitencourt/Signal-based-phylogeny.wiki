@@ -5,7 +5,7 @@ This repository provides a phylogenomic pipeline to streamline file management a
 The first step ensures consistent file naming based on mappings provided in an Excel file. Using Python, the script (rename_fastq.py):
 
 * Reads the Excel file (Table_Apocynaceae_names.xlsx) containing columns old_names and new_names.
-* Renames files in the specified folder (Apocynaceae_allraw_2024) to match the new naming conventions.
+* Rename files in the specified folder (Apocynaceae_allraw_2024) to match the new naming conventions.
 
 ### Input:
 * An Excel file with old_names and new_names columns.
@@ -306,7 +306,7 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 This step in your phylogenomic analyses is critical and should be carried out carefully. It will affect all the rest of your downstream analyses and inferences.
 
 ## Alignment
-This script is written to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm) on each gene sequence file in the directory /path/Gene_files. The linsi algorithm is specified to perform an accurated alignment, with settings to adjust direction and run for a maximum of 1000 iterations.
+This script is written to perform multiple sequence alignments using MAFFT (specifically, the lines algorithm; https://mafft.cbrc.jp/alignment/software/) on each gene sequence file in the directory /path/Gene_files. The lines algorithm is specified to perform an accurate alignment, with settings to adjust direction and run for a maximum of 1000 iterations.
 
 ```
 #!/bin/bash
@@ -336,6 +336,9 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 
 # Output file with aligned sequences will be saved in the '/path/mafft/' directory with the suffix '_alM.fasta'
 ```
+
+## Cleaning the alignment output
+
 
 ## Author
 Cassia Bitencourt
