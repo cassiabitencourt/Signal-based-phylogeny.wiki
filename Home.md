@@ -122,7 +122,7 @@ This script performs read trimming using Trimmomatic, a tool for removing low-qu
 #SBATCH --job-name=trimmomatic                 # Names the job as "trimmomatic"
 #SBATCH --partition=himem                      # Specifies the "himem" partition for jobs that require a large amount of memory
 #SBATCH --ntasks=2                             # Allocates two tasks for the job (since Trimmomatic can run multiple tasks in parallel)
-#SBATCH --cpus-per-task=4                      # Allocates cores per task to optimize processing (this matches with NUM_THREADS in the script)
+#SBATCH --cpus-per-task=4                      # Allocates cores per task to optimise processing (this matches with NUM_THREADS in the script)
 #SBATCH --mem=24G                              # Allocates memory for the job
 #SBATCH --mail-user=email@kew.org              # Email address for notifications about job status
 #SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
@@ -302,7 +302,8 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 # - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
 
-### 
+### After the HybPiper: alignment and cleaning
+
 
 ## Author
 Cassia Bitencourt
