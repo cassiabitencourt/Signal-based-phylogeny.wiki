@@ -306,7 +306,7 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 This step in your phylogenomic analyses is critical and should be carried out carefully. It will affect all the rest of your downstream analyses and inferences.
 
 ## Alignment
-This script is written to perform multiple sequence alignments using MAFFT (specifically, the lines algorithm; https://mafft.cbrc.jp/alignment/software/) on each gene sequence file in the directory /path/Gene_files. The lines algorithm is specified to perform an accurate alignment, with settings to adjust direction and run for a maximum of 1000 iterations.
+This script is designed to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm; [MAFFT software](https://mafft.cbrc.jp/alignment/software/)) on each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is chosen for its ability to provide an accurate alignment, with settings that adjust the sequence direction and allow for a maximum of 1000 iterations. The provided Bash script performs the following (7mafft.bash).
 
 ```
 #!/bin/bash
