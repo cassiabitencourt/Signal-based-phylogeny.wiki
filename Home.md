@@ -303,7 +303,7 @@ hybpiper retrieve_sequences dna \                       # Specifies the "dna" re
 # - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
 
-### Convert the `.FNA` files to `.fasta`
+### Convert the `.FNA` files to `.fasta` format
 Before proceeding to alignments and filtering them, you must convert the `.FNA` files to `.fasta` format. Thus, you avoid further troubleshooting! To convert `.FNA` files to `.fasta` format, you can use a simple Bash script (7FNAtoFASTA.bash). `.FNA` files are typically used to store DNA sequences in FASTA format, but if they're not recognized as .fasta files by certain tools or workflows, you can rename them to the .fasta extension. The conversion process typically involves just renaming the file extension, assuming the content is already in a valid FASTA format.
 
 ```
