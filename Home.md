@@ -72,7 +72,6 @@ This script performs quality control (QC) checks on raw sequencing data using Fa
 ```
 #!/bin/bash
 #
-# SLURM Directives for Configuring the Job
 
 #SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the input raw data files are located
 #SBATCH --job-name=fastqc                      # Names the job as "fastqc"
@@ -117,7 +116,6 @@ This script performs read trimming using Trimmomatic, a tool for removing low-qu
 ```
 #!/bin/bash
 #
-# SLURM Directives for Configuring the Job
 
 #SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the raw data files are located
 #SBATCH --job-name=trimmomatic                 # Names the job as "trimmomatic"
@@ -182,7 +180,6 @@ This script runs a "hybPiper assemble" of targeted loci for a set of samples usi
 ```
 #!/bin/bash
 #
-# SLURM Directives for Configuring the Job
 
 #SBATCH --chdir=/path/assembly     # Sets the working directory for the job to '/path/assembly'
 #SBATCH --job-name=assemble        # Names the job as "assemble"
@@ -242,7 +239,6 @@ This step generates a summary of assembly statistics for the targeted genes, pro
 ```
 #!/bin/bash
 #
-# SLURM directives for configuring the job
 
 #SBATCH--chdir=/path/assembly          # Sets the working directory for the job
 #SBATCH --job-name=stats               # Names the job "stats"
@@ -272,8 +268,7 @@ This step makes the retrieval of gene sequences assembled by the hybpiper assemb
 
 ```
 #!/bin/bash
-# 
-# SLURM directives for configuring the job
+#
 
 #SBATCH--chdir=/path/assembly          # Sets the working directory for the job
 #SBATCH --job-name=recoverygenes       # Sets the name of the job as "recovery genes"
@@ -321,6 +316,7 @@ This script is designed to perform multiple sequence alignments using MAFFT (spe
 ```
 #!/bin/bash
 #
+
 #SBATCH --chdir=/path/Gene_files           # Changes the working directory to the folder containing gene files
 #SBATCH --job-name=mafft                   # Assigns the job name as 'mafft' to track the task
 #SBATCH --partition=medium                 # Specifies the job will run in the 'medium' partition of the cluster
