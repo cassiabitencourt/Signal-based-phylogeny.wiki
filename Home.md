@@ -106,7 +106,7 @@ multiqc ./
 # This provides a comprehensive summary of quality metrics for all sequencing files
 ```
 ## Read trimming
-This script performs read trimming using Trimmomatic, a tool for removing low-quality sequences and adapters from paired-end sequencing data. The process optimises data quality for downstream analyses and generates a summary report using MultiQC. The provided Bash script performs the following (2trimmomatic_faster.bash).
+This script performs read trimming using Trimmomatic, a tool for removing low-quality sequences and adapters from paired-end sequencing data. The process optimises data quality for downstream analyses and generates a summary report using MultiQC. The provided Bash script performs the following (2trimmomatic_faster.bash):
 
 * Trims all paired-end reads in the directory ([1] removes adapters and low-quality bases, [2] discards reads shorter than 36 bases and [3] outputs trimmed paired and unpaired reads)
 * Organises trimmed files into a trimmed_files directory
@@ -171,7 +171,7 @@ This final file will be required for the subsequent steps.
 From this point onwards, you will need HybPiper to complete the subsequent steps. For detailed information on installation and usage, please take a look at the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource provides comprehensive guidance on setting up the software, running analyses and interpreting results.
 
 ## Assemble
-This script runs a "hybPiper assemble" of targeted loci for a set of samples using the Angiosperms353 bait set (see https://academic.oup.com/sysbio/article/68/4/594/5237557). The workflow includes handling temporary data storage, processing each sample in parallel, and copying the results to a persistent directory. The provided Bash script performs the following (4assemble_HybPiper.bash).
+This script runs a "hybPiper assemble" of targeted loci for a set of samples using the Angiosperms353 bait set (see https://academic.oup.com/sysbio/article/68/4/594/5237557). The workflow includes handling temporary data storage, processing each sample in parallel, and copying the results to a persistent directory. The provided Bash script performs the following (4assemble_HybPiper.bash):
 
 * Each sample results in a folder containing subfolders for each gene, with concatenated exon sequences
 * The results are successfully transferred to a permanent location to avoid deletion from the temporary scratch storage
@@ -264,7 +264,7 @@ hybpiper stats \
 ```
 
 ## Retrieve genes
-This step makes the retrieval of gene sequences assembled by the hybpiper assemble command. Hopefully, you will obtain a good retrieve for the 353 genes and all taxa in your sampling, but this is only sometimes the rule. You will often get fewer genes and fewer taxa, mainly when sampled from herbarium. This is because this script applies a recovery threshold to ensure high-quality data is used for downstream analyses. The output includes individual gene FASTA files and a summary of gene recovery statistics. The provided Bash script performs the following (6retrieve_sequences.bash).
+This step makes the retrieval of gene sequences assembled by the hybpiper assemble command. Hopefully, you will obtain a good retrieve for the 353 genes and all taxa in your sampling, but this is only sometimes the rule. You will often get fewer genes and fewer taxa, mainly when sampled from herbarium. This is because this script applies a recovery threshold to ensure high-quality data is used for downstream analyses. The output includes individual gene FASTA files and a summary of gene recovery statistics. The provided Bash script performs the following (6retrieve_sequences.bash):
 
 ```
 #!/bin/bash
@@ -311,7 +311,7 @@ done
 This step in your phylogenomic analyses is critical and should be carried out carefully. It will affect all the rest of your downstream analyses and inferences.
 
 ## Alignment
-This script is designed to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm; [MAFFT software](https://mafft.cbrc.jp/alignment/software/)) on each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is chosen for its ability to provide an accurate alignment, with settings that adjust the sequence direction and allow for a maximum of 1000 iterations. The provided Bash script performs the following (8mafft.bash).
+This script is designed to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm; [MAFFT software](https://mafft.cbrc.jp/alignment/software/)) on each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is chosen for its ability to provide an accurate alignment, with settings that adjust the sequence direction and allow for a maximum of 1000 iterations. The provided Bash script performs the following (8mafft.bash):
 
 ```
 #!/bin/bash
@@ -379,7 +379,60 @@ if __name__ == "__main__":
 ```
 
 ## Cleaning the alignment output
+### optrimAL
+This script is a wrapper for optrimAl, using trimAl 1.2 to generate sequence alignments trimmed at successively stricter thresholds and summarising alignment statistics with AMAS. It identifies an optimal trimming threshold that maximises parsimony-informative characters while limiting data loss to one median absolute deviation above the median data loss. Alignments exceeding a set data loss cap (default 30%) are excluded. This method considers missing data in each dataset, avoiding excessive trimming by using dynamic thresholds instead of a fixed gap cutoff (such as the parameter "-gt 0.60" in trimAl), reducing the risk of losing informativeness in certain datasets. Input requirements include the R script optrimal.R, a text file listing trimming thresholds (cutoff_trim.txt), correct paths for the working directory and trimAl, and appropriate file naming patterns for alignments. Then, place all of them (including PASTA_taster.bash) in the same folder as the alignments files. Outputs include optimally trimmed alignments, data loss summaries, graphs, and AMAS statistics, with temporary directories for threshold-specific results that should be deleted after use. For further details, please refer to the [documentation](https://github.com/keblat/bioinfo-utils/blob/master/docs/advice/scripts/optrimAl.txt). The provided Bash script performs the following (PASTA_taster.bash):
 
+```
+#!/bin/bash
+# PASTA_taster.sh - run this first
+
+# This script tests if the pasta is gluten-free.
+# JK. This is a wrapper around optrimAl that generates trimmed alignments using trimAl 1.2 (Capella-Gutierrez et al, 2009) at successively stricter trimming thresholds then summarises statistics for these trimmed alignments using AMAS (Borowiec, 2016).
+# It calls the optrimAl script, which then returns all alignment files trimmed to an optimum threshold defined as yielding the maximum proportion of parsimony informative characters but losing no more data than one median absolute deviation above the median data loss across the entire range of trimming thresholds being tested.
+# Alignments that lose more than a set cap of data (default 30% in the script) after optimal trimming are not returned.
+# Theoretically, I prefer this approach because it considers the amount of missing data in each data set and avoids excessive trimming, instead of setting an arbitrary fixed gap threshold, which DOES result in loss of informativeness in some data sets.
+# Empirically, this approach has NOT been tested.
+# If you find any bugs, please modify accordingly and let me know (totally optional). I will probably not have any time to troubleshoot in the near future (maybe when I'm finally retired). Good luck! ZQ
+
+# This script produces ALOT of output.
+# Alignment files (e.g. *.aln) returned to the working directory are the optimally trimmed alignments.
+# overlost.txt lists the alignments where data loss exceeded the cap.
+# dldp*.png are graphs showing the proportion of parsimony informative characters and data loss at each trimming threshold, as well as the selected trimming threshold, for each alignment.
+# dldp*.csv are the raw data from which the graphs are produced.
+# summary*.txt are the summary statistics produced by AMAS.
+# Directories named with the specified trimming threshold values (e.g. 0.1) should be deleted immediately once done with analysis as they take up ALOT of space.
+
+# Provide a text file with desired trimming threshold values, one per line (cutoff_trim.txt).
+# Make sure to set the working directory and trimAl path correctly, that optrimal.R and cutoff_trim.txt are in the same directory, update the file name pattern for the alignment where required and provide a set of trimming thresholds (any number of thresholds from 0 to 1, one threshold per line, must include 0 and 1) in the cutoff_trim.txt input file.
+# My working directory in this case was ‘~/zq/working/optrimal’, my trimAl path was ‘~/zq/bin/trimAl/source/trimal’ and my file name pattern was 'g*' so just change those accordingly.
+# This script WILL generate non-fatal errors where alignments are missing - check if these alignments were intentionally omitted or went missing for some other reason.
+
+while read cutoff_trim
+do
+        cd /path/mafft
+        mkdir $cutoff_trim
+
+        for alignment in g*
+        do
+          /path/trimal -in ${alignment}/output_alignment.fasta -out ${cutoff_trim}/${alignment}.aln -htmlout ${cutoff_trim}/${alignment}.htm -gt $cutoff_trim
+
+                # check if the alignment was trimmed to extinction by trimAl
+
+                if grep ' 0 bp' ${cutoff_trim}/${alignment}.aln
+                then
+                        rm -f ${cutoff_trim}/${alignment}.aln
+                fi
+        done
+
+        cd /path/mafft/${cutoff_trim}
+        python3 /path/amas/AMAS.py summary -f fasta -d dna -i *.aln
+
+        mv summary.txt ../summary_${cutoff_trim}.txt
+
+done < cutoff_trim.txt
+
+xvfb-run Rscript –vanilla optrimal.R 
+```
 
 ## Author
 Cassia Bitencourt
