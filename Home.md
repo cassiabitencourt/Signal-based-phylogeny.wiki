@@ -433,6 +433,7 @@ done < cutoff_trim.txt
 
 xvfb-run Rscript –vanilla optrimal.R 
 ```
+* If the last command doesn't work, you should give this command separately: ```Rscript optrimal.R```
 
 ## Author
 Cassia Bitencourt
