@@ -610,6 +610,8 @@ cp All_models_4_names.txt raxml/
 Now, you'll be able to follow the next steps.
 
 ## RAxML-NG adaptive
+I chose RAxML-NG adaptive for phylogenetic inference as it provides a notable improvement over the standard non-adaptive version. Phylogenetic analyses using maximum likelihood rely on heuristic tree searches across vast search spaces. These searches can produce multiple, topologically distinct trees with large differences in log-likelihood scores, depending on the dataset. The adaptive version of RAxML-NG addresses this by adjusting the search strategy based on the predicted difficulty of the dataset, a concept introduced by [Haag et al. 2022](https://doi.org/10.1093/molbev/msac254). For easy datasets, the non-adaptive version quickly converges, but the adaptive version can terminate the search earlier, saving time without compromising accuracy. For difficult datasets, the adaptive strategy avoids over-analysis and instead quickly identifies one of the multiple equally likely topologies, further reducing time. For intermediate datasets, where more extensive searches are needed, the adaptive approach adjusts the depth of the search only when necessary, ensuring efficiency.
+
 For more information on RAxML-NG adaptive, visit the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). The provided Bash script performs the following (12RAxML-NG-adaptive.bash):
 
 ```
@@ -660,6 +662,9 @@ $RAxMLadaptive_EXEC \
  --model "$model" \                    # Specify the substitution model
  --prefix "$name"                      # Set output file prefix based on gene name
 ```
+
+## EBG: Educated Bootstrap Guesser
+Here we use the EBG tool to predict the nonparametric Felsenstein bootstrap support for phylogenies inferred using RAxML-NG. If you would like more information on EBG, please refer to the documentation here](https://github.com/wiegertj/EBG/wiki). The following Bash script (13EBG_bootstrap.bash) performs the tasks outlined below:
 
 ## Author
 Cassia Bitencourt
