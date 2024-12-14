@@ -1,4 +1,4 @@
-# Introduction
+# Background
 This repository provides a phylogenomic pipeline to streamline file management and data preparation for evolutionary analysis. The methods below were used for the Apocynaceae paper (link to the DOI), and so the examples follow our folder/files setup. All the scripts and commands below are placed in the folder called scripts and mostly written as slurm job files for submission as required by the UKCropDiversity-HPC (see this link: https://doi.org/10.1002/ppp3.10607). To better understand the slurm job scheduling system, please check here: https://slurm.schedmd.com/sbatch.html. Finally, for the memory and CPU setting up, we suggest you run each job as a test first - for example, five files. After the job is finished, you will receive an email showing how much memory you asked for and how much you used - so you will be able to adjust your slum settings. Remember, this quantity can vary between files and so it is better to extrapolate a little bit but only a little. The HPC community will thank you for the best practice!
 
 ## Raw data manipulation
@@ -72,7 +72,6 @@ This script performs quality control (QC) checks on raw sequencing data using Fa
 ```
 #!/bin/bash
 #
-
 #SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the input raw data files are located
 #SBATCH --job-name=fastqc                      # Names the job as "fastqc"
 #SBATCH --partition=long                       # Specifies the "long" partition for jobs requiring extended runtime
@@ -116,7 +115,6 @@ This script performs read trimming using Trimmomatic, a tool for removing low-qu
 ```
 #!/bin/bash
 #
-
 #SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the raw data files are located
 #SBATCH --job-name=trimmomatic                 # Names the job as "trimmomatic"
 #SBATCH --partition=himem                      # Specifies the "himem" partition for jobs that require a large amount of memory
@@ -156,8 +154,8 @@ Note: If preferred, it may be helpful to repeat the quality checking after trimm
 ## List of files for downstream analyses
 To obtain a list of all files in a folder using Linux, you can use the ls command with the -a option. This option lists all files, including hidden files, in the specified directory. Also, you can save the output of the ls command to a text file using output redirection. Here's how you can do it:
 ``` 
-ls -a /path/to/folder
-ls -a /path/to/folder > Apocynaceae_all_files.txt
+ls -a /path/folder
+ls -a /path/folder > Apocynaceae_all_files.txt
 ```
 
 To remove duplicate lines (names) from a text file in Linux, you can use the sort and uniq commands. However, please keep in mind that some manual editing, such as removing file extensions, will be necessary in advance. For example: delete all "_R1_Tpaired.fastq.gz" or "_R2_Tpaired.fastq.gz". After you make it, here’s how you can do it:
@@ -180,7 +178,6 @@ This script runs a "hybPiper assemble" of targeted loci for a set of samples usi
 ```
 #!/bin/bash
 #
-
 #SBATCH --chdir=/path/assembly     # Sets the working directory for the job to '/path/assembly'
 #SBATCH --job-name=assemble        # Names the job as "assemble"
 #SBATCH --partition=long           # Specifies the "long" partition for jobs that are expected to run for extended periods
@@ -239,7 +236,6 @@ This step generates a summary of assembly statistics for the targeted genes, pro
 ```
 #!/bin/bash
 #
-
 #SBATCH--chdir=/path/assembly          # Sets the working directory for the job
 #SBATCH --job-name=stats               # Names the job "stats"
 #SBATCH --partition=long               # Specifies the "long" partition for jobs requiring extended runtime
@@ -269,7 +265,6 @@ This step makes the retrieval of gene sequences assembled by the hybpiper assemb
 ```
 #!/bin/bash
 #
-
 #SBATCH--chdir=/path/assembly          # Sets the working directory for the job
 #SBATCH --job-name=recoverygenes       # Sets the name of the job as "recovery genes"
 #SBATCH --partition=long               # Specifies the "long" partition for extended runtime jobs
@@ -316,7 +311,6 @@ This script is designed to perform multiple sequence alignments using MAFFT (spe
 ```
 #!/bin/bash
 #
-
 #SBATCH --chdir=/path/Gene_files           # Changes the working directory to the folder containing gene files
 #SBATCH --job-name=mafft                   # Assigns the job name as 'mafft' to track the task
 #SBATCH --partition=medium                 # Specifies the job will run in the 'medium' partition of the cluster
@@ -379,7 +373,7 @@ if __name__ == "__main__":
 ```
 
 ## Cleaning the alignment output
-### optrimAL
+### Step 1: optrimAl
 This script is a wrapper for optrimAl, using trimAl 1.2 to generate sequence alignments trimmed at successively stricter thresholds and summarising alignment statistics with AMAS. It identifies an optimal trimming threshold that maximises parsimony-informative characters while limiting data loss to one median absolute deviation above the median data loss. Alignments exceeding a set data loss cap (default 30%) are excluded. This method considers missing data in each dataset, avoiding excessive trimming by using dynamic thresholds instead of a fixed gap cutoff (such as the parameter "-gt 0.60" in trimAl), reducing the risk of losing informativeness in certain datasets. Input requirements include the R script optrimal.R, a text file listing trimming thresholds (cutoff_trim.txt), correct paths for the working directory and trimAl, and appropriate file naming patterns for alignments. Then, place all of them (including PASTA_taster.bash) in the same folder as the alignments files. Outputs include optimally trimmed alignments, data loss summaries, graphs, and AMAS statistics, with temporary directories for threshold-specific results that should be deleted after use. For further details, please refer to the [documentation](https://github.com/keblat/bioinfo-utils/blob/master/docs/advice/scripts/optrimAl.txt). The provided Bash script performs the following (PASTA_taster.bash):
 
 ```
@@ -394,7 +388,7 @@ This script is a wrapper for optrimAl, using trimAl 1.2 to generate sequence ali
 # Empirically, this approach has NOT been tested.
 # If you find any bugs, please modify accordingly and let me know (totally optional). I will probably not have any time to troubleshoot in the near future (maybe when I'm finally retired). Good luck! ZQ
 
-# This script produces ALOT of output.
+# This script produces A LOT of output.
 # Alignment files (e.g. *.aln) returned to the working directory are the optimally trimmed alignments.
 # overlost.txt lists the alignments where data loss exceeded the cap.
 # dldp*.png are graphs showing the proportion of parsimony informative characters and data loss at each trimming threshold, as well as the selected trimming threshold, for each alignment.
@@ -433,7 +427,90 @@ done < cutoff_trim.txt
 
 xvfb-run Rscript –vanilla optrimal.R 
 ```
-* If the last command doesn't work, you should give this command separately: ```Rscript optrimal.R```
+Note: if the final command does not work, run the following command separately: ```Rscript optrimal.R```
+
+### Step 2: CIAlign
+CIAlign is a tool designed to enhance sequence alignment quality by removing highly divergent sequences, ensuring that only sufficiently similar sequences remain in the alignment. It allows users to retain specific sequences, such as outgroups, even if they are divergent. CIAlign generates informative plots before and after divergence removal, providing a visual representation of sequence quality and the effects of the filtering process. The tool produces a cleaned alignment file, improving the reliability of downstream analyses like phylogenetic tree building by reducing the impact of divergent sequences. The provided Bash script performs the following (10.1CIalign.bash):
+
+* Divergence removal based on a customisable percentage identity threshold (e.g. 85%)
+* Retention of specified sequences (e.g., outgroups or specific taxa of interest) using a predefined list
+* Plot the outputs to help to visualise and assess alignment quality before and after processing (**[1] input plot:** create a plot representing the initial alignment data before any divergence removal; **[2] output plot:** the final, filtered alignment showing the effects of divergence removal and how the sequences look after processing; **[3] markup plot:** the plot shows the positions in the alignment where sequences have been removed or retained; **[4] output alignments:** an output file that includes the cleaned alignment)
+
+```
+#!/bin/bash
+#
+#SBATCH --chdir=/path/mafft/CIalign        # Set the working directory to where input and output files are located.
+#SBATCH --job-name=CIAlign                 # Name the job "CIAlign".
+#SBATCH --partition=long                   # Use the "long" partition for jobs that need extended runtime.
+#SBATCH --array=1-353%10                   # Create a job array with task IDs from 1 to 353, running up to 10 tasks simultaneously.
+#SBATCH --ntasks=1                         # Allocate one task per array job (CIAlign runs a single task per file).
+#SBATCH --cpus-per-task=10                 # Assign 10 CPU cores to each task for faster processing.
+#SBATCH --mem=3G                           # Allocate 3GB of memory for each task.
+#SBATCH --mail-user=email@kew.org          # Email address to receive job notifications.
+#SBATCH --mail-type=END,FAIL               # Send email notifications when the job ends or fails.
+
+# Print the current task ID (useful for debugging and logging).
+echo $SLURM_ARRAY_TASK_ID
+
+# Extract the name of the gene file for the current task ID from the Gene_names.txt file.
+# 'lineid' corresponds to the task ID, and the script retrieves the matching line.
+name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
+
+# Print the name of the gene file being processed (useful for logging and debugging).
+echo $name
+
+# Run CIAlign with specified options.
+CIAlign \
+  --infile /path/mafft/CIalign/"$name"_alM.fasta \            # Specify the input alignment file for the current gene.
+  --outfile_stem /path/mafft/CIalign/"$name".CIalign.fasta \  # Define the stem for the output files generated by CIAlign.
+  --remove_divergent \                                        # Remove sequences that are too divergent.
+  --remove_divergent_minperc 0.85 \                           # Set the minimum percentage identity threshold for divergence.
+  --retain_str /path/scripts/outgroups.txt \                  # Specify sequences to retain, even if they are divergent.
+  --plot_input --plot_output --plot_markup                    # Generate plots for the input, output, and alignment markups.
+```
+
+### Step 3: TAPER
+In this step, we process a set of gene sequence files using TAPER to correct errors in multiple sequence alignments. The provided Bash script performs the following (10.2taper.bash):
+
+```
+#!/bin/bash
+#
+#SBATCH --chdir=/path/mafft/CIalign            # Sets the working directory to where the input files are located
+#SBATCH --job-name=taper                       # Assigns the job name as "taper"
+#SBATCH --partition=medium                     # Specifies the job will run on the "medium" partition
+#SBATCH --array=1-353%20                       # Creates an array job to process 1 to 353 files, with 20 jobs running in parallel at once
+#SBATCH --ntasks=1                             # Allocates task per job
+#SBATCH --cpus-per-task=20                     # Allocates CPU cores per task to speed up the processing
+#SBATCH --mem=2G                               # Allocates memory for the job
+#SBATCH --mail-user=email@kew.org              # Specifies the email to receive notifications about job status
+#SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
+
+echo $SLURM_ARRAY_TASK_ID                      # Outputs the job array task ID to track which file is being processed
+
+# Extracts the gene name from the file Gene_names.txt corresponding to the current task ID
+name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
+
+echo $name                                    # Outputs the name of the gene being processed
+
+# Path to the Julia script for TAPER (a tool for error correction in sequence alignments)
+JULIA_EXEC=/path/apps/TAPER/correction_multi.jl
+
+# Runs the TAPER tool on the cleaned CIAlign fasta file using Julia
+# The command applies multiple corrections and outputs the corrected sequence to a new fasta file
+/path/apps/conda/bin/julia $JULIA_EXEC -m N -a N "$name".CIalign.fasta_cleaned.fasta > "$name"_taper_r_cT.fasta
+```
+
+### Step 4: optrimAl (repeat the Step 1)
+In the final step, you should repeat Step 1 before proceeding with the downstream analyses. To do this, make a copy of the TAPER output files in a new folder and run `PASTA_taster.bash` again. Note that you can follow the commands below:
+
+```
+mkdir optrimal_last
+cp *_taper_r_cT.fasta optrimal_last/
+```
+
+**Run the Step 1 again within the folder optrimal_last/**
+
+
 
 ## Author
 Cassia Bitencourt
