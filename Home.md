@@ -508,15 +508,158 @@ mkdir optrimal_last
 cp *_taper_r_cT.fasta optrimal_last/
 ```
 
-**Run Step 1 again within the folder optrimal_last/**
+**Run Step 1 again within the folder `optrimal_last/`**
 
 # Building the phylogenetic tree: gene and species trees
-Here, we estimate the gene trees, beginning with the selection of an appropriate nucleotide substitution model using IQtree. Once the model is selected, the output from IQtree can be edited for use in RAxML-NG (in this case, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which includes extracting and adjusting the best-fit model from IQtree log files. Gene tree estimation is then performed using maximum likelihood methods in RAxML-NG adaptive, with options to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and implement machine learning techniques for processing large datasets. Additionally, IQtree can also be used for both gene and species tree estimation; in this case, I used it for comparison purposes. The output of all these steps comprises gene trees that are subsequently used for species tree estimation in [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I used the wASTRAL-h method for species tree estimation, which introduces a family of new weighting schemes for quartet-based analyses. These include weighting quartets by terminal branch length (wASTRAL-bl), internal branch support (wASTRAL-s), or a combination of both (wASTRAL-h). Among these, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only improved accuracy but also provided insights into subtle patterns in the data, paving the way for further advancements in species tree estimation methods. More information, see here [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
+Here, we estimate the gene trees by selecting an appropriate nucleotide substitution model using IQtree. Once the model is selected, the output from IQtree can be edited for use in RAxML-NG (in this case, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which includes extracting and adjusting the best-fit model from IQtree log files. Gene tree estimation is then performed using maximum likelihood methods in RAxML-NG adaptive, with options to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and implement machine learning techniques for processing large datasets. IQtree can also be used for gene and species tree estimation; in this case, I used it for comparison purposes. The output of all these steps comprises gene trees that are subsequently used for species tree estimation in [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I used the wASTRAL-h method for species tree estimation, introducing a family of new weighting schemes for quartet-based analyses. These include weighting quartets by terminal branch length (wASTRAL-bl), internal branch support (wASTRAL-s), or a combination of both (wASTRAL-h). Among these, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach improved accuracy and provided insights into subtle patterns in the data, paving the way for further advancements in species tree estimation methods. For more information, see here [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
 
 ## IQTree 
 See here http://www.iqtree.org/doc/
 ### Estimate model of nucleotide substitution
+In this example, the script automates the phylogenetic analysis of gene alignments using IQ-TREE2. Here, it processes 50 genes in parallel through an array job, with up to 10 tasks running simultaneously. Each gene identifies the input alignment file, selects the best-fit nucleotide substitution model using ModelFinder (based on AICc), and constructs a maximum-likelihood tree with 1000 ultrafast bootstrap replicates for branch support. It optimises resource usage by automatically determining the appropriate number of threads and overwriting existing outputs if necessary (you can delete them if you prefer not to overwrite them). Once the analysis is complete, all results are copied to a folder "IQtree" for downstream analyses. The provided Bash script performs the following (11IQtree.bash):
 
+```
+#!/bin/bash
+#
+#SBATCH --chdir=/path/IQtree             # Set the working directory to the specified path
+#SBATCH --job-name=iqtree                # Assign a job name for the SLURM job scheduler
+#SBATCH --partition=medium               # Specify the partition/queue to run the job
+#SBATCH --array=1-50%10                  # Define an array job with 50 tasks, running a maximum of 10 simultaneously
+#SBATCH --cpus-per-task=10               # Allocate CPUs per task for parallel processing
+#SBATCH --mem=3G                         # Assign memory per task
+#SBATCH --mail-user=email@kew.org        # Email address to notify upon job completion or failure
+#SBATCH --mail-type=END,FAIL             # Email notifications will be sent when the job ends or fails
+
+echo $SLURM_ARRAY_TASK_ID                # Print the current array task ID to the output log
+
+# Extract the gene name corresponding to the current array task ID from a list
+name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
+
+echo $name                               # Print the gene name to the output log
+
+# Run IQ-TREE with the following options:
+iqtree2 \
+  -s "$name"_taper_r_cT.fasta.aln        # Input alignment file for the current gene
+  -m MFP                                 # Perform model selection using ModelFinder Plus
+  -AICc                                  # Use the corrected Akaike Information Criterion (AICc) for model selection
+  --prefix "$name"                       # Set the prefix for output files
+  -B 1000                                # Perform 1000 ultrafast bootstrap replicates for tree support values
+  -T AUTO                                # Automatically determine the number of threads to use
+  -redo                                  # Overwrite existing output files if they exist
+
+# Copy all generated results to the desired directory
+parallel 'cp -r {} /path/IQtree/' ::: *   # Copy all folders back to the specified directory
+parallel 'cp {} /path/IQtree/' ::: *      # Copy all files back to the specified directory
+```
+
+## Extracting and formatting models from IQtree log files
+### Step 1: extracting
+In the directory containing the IQ-TREE output files, execute the following commands to extract the best-fit models for all alignments:
+
+```
+ls *.log > file_names.txt
+while read f; do grep "Best-fit model" $f; done < file_names.txt >> models.txt
+paste -d "\t" file_names.txt models.txt > All_models.txt
+rm file_names.txt models.txt
+```
+Note: this creates a file, All_models.txt, containing the log file names and corresponding best-fit models.
+
+### Step 2: format the model List
+To retain only the alignment file names and their best-fit models, run the command below:
+
+```
+sed -e 's/.fasta.log//g' \
+    -e 's/Best-fit model: //g' \
+    -e 's/ chosen according to AICc//g' All_models.txt > All_models_2.txt
+```
+
+### Step 3: review model names
+Extract and sort the models to check for any inconsistencies with RAxML-NG naming conventions:
+
+```
+cut -f2 All_models_2.txt > All_models_2_models.txt
+sort -u All_models_2_models.txt > All_models_2_models_su.txt
+```
+Open the All_models_2_models_su.txt file in Excel to review the models manually. Identify any model names that need to be adjusted for compatibility with RAxML-NG.
+
+### Step 4: edit model names for compatibility
+Create a command to replace incompatible model names. For example:
+
+```
+sed -e 's/K2P+/K80+/g' \
+    -e 's/K3P+/K81+/g' \
+    -e 's/TIM2+/TIM2uf+/g' \
+    -e 's/TIM3+/TIM3uf+/g' \
+    -e 's/TN+/TN93+/g' All_models_2.txt > All_models_3.txt
+```
+If additional models require manual adjustments according to RAxML-NG, edit the All_models_3.txt file directly. Save the final formatted file as All_models_4.txt.
+
+### Step 5: generate separate lists for models and gene names
+Finally, split the formatted list into two separate files for use in RAxML-NG:
+
+```
+cut -f2 All_models_3.txt > All_models_4_models.txt
+cut -f1 All_models_3.txt > All_models_4_names.txt
+```
+These files will map gene names to their respective models, enabling their use in downstream phylogenetic analyses. Now, we can copy these final files to the folder containing the alignments for the RAxML-NG adaptive analyses. Please, run:
+
+```
+cp All_models_4_models.txt raxml/
+cp All_models_4_names.txt raxml/
+```
+Now, you'll be able to follow the next steps.
+
+## RAxML-NG adaptive
+For more information on RAxML-NG adaptive, visit the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). The provided Bash script performs the following (12RAxML-NG-adaptive.bash):
+
+```
+#!/bin/bash
+#
+#SBATCH --chdir=/path/raxml               # Change working directory to /path/raxml
+#SBATCH --job-name=RAxMLadaptive          # Set job name to "RAxMLadaptive"
+#SBATCH --partition=long                  # Use the 'long' partition for longer jobs
+#SBATCH --array=1-183                     # Job array from 1 to 183 (one job per gene)
+#SBATCH --ntasks=4                        # Assign tasks per job
+#SBATCH --cpus-per-task=4                 # Allocate CPUs per task for parallel processing
+#SBATCH --mem=2G                          # Allocate memory per job
+#SBATCH --mail-user=email@kew.org         # Send notifications to this email
+#SBATCH --mail-type=END,FAIL              # Send notifications when job ends or fails
+
+
+# Print the task ID for tracking purposes
+echo "SLURM_ARRAY_TASK_ID: $SLURM_ARRAY_TASK_ID"
+
+# Extract the gene name from Gene_names.txt
+name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/All_models_4_names.txt)
+echo "Using gene name: $name"
+
+# Extract the model from All_models_4_models.txt
+model=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/All_models_4_models.txt)
+echo "Using model: $model"
+
+# Path to RAxML adaptive binary
+RAxMLadaptive_EXEC=/path/apps/raxml-ng/bin/raxml-ng-adaptive
+
+# Ensure both variables are not empty before running RAxML-NG
+if [[ -z "$name" || -z "$model" ]]; then
+    echo "Error: Gene name or model is empty. Please check the input files."
+    exit 1
+fi
+
+# Ensure the input file exists
+msa_file="${name}_taper_r_cT.fasta"
+if [[ ! -f "$msa_file" ]]; then
+    echo "Error: Alignment file not found: $msa_file"
+    exit 1
+fi
+
+# Run RAxML-NG adaptive with the selected gene and model
+$RAxMLadaptive_EXEC \
+ --adaptive \                          # Use adaptive sampling for model selection
+ --msa "$msa_file" \                   # Specify the MSA file
+ --model "$model" \                    # Specify the substitution model
+ --prefix "$name"                      # Set output file prefix based on gene name
+```
 
 ## Author
 Cassia Bitencourt
