@@ -511,9 +511,11 @@ cp *_taper_r_cT.fasta optrimal_last/
 **Run Step 1 again within the folder optrimal_last/**
 
 # Building the phylogenetic tree: gene and species trees
+Here, we estimate the gene trees, beginning with the selection of an appropriate nucleotide substitution model using IQtree. Once the model is selected, the output from IQtree can be edited for use in RAxML-NG (in this case, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which includes extracting and adjusting the best-fit model from IQtree log files. Gene tree estimation is then performed using maximum likelihood methods in RAxML-NG adaptive, with options to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and implement machine learning techniques for processing large datasets. Additionally, IQtree can also be used for both gene and species tree estimation; in this case, I used it for comparison purposes. The output of all these steps comprises gene trees that are subsequently used for species tree estimation in [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I used the wASTRAL-h method for species tree estimation, which introduces a family of new weighting schemes for quartet-based analyses. These include weighting quartets by terminal branch length (wASTRAL-bl), internal branch support (wASTRAL-s), or a combination of both (wASTRAL-h). Among these, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only improved accuracy but also provided insights into subtle patterns in the data, paving the way for further advancements in species tree estimation methods. More information, see here [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
 
 ## IQTree 
-### Model estimation
+See here http://www.iqtree.org/doc/
+### Estimate model of nucleotide substitution
 
 
 ## Author
