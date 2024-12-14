@@ -664,7 +664,7 @@ $RAxMLadaptive_EXEC \
 ```
 
 ## EBG: Educated Bootstrap Guesser
-Here, we use the EBG tool to predict the nonparametric Felsenstein bootstrap support for phylogenies inferred using RAxML-NG. If you would like more information on EBG, please refer to the documentation here](https://github.com/wiegertj/EBG/wiki). The following Bash script (13EBG_bootstrap.bash) performs the tasks outlined below:
+Here, we use the EBG tool to predict the nonparametric Felsenstein bootstrap support for phylogenies inferred using RAxML-NG. If you would like more information on EBG, please refer to the documentation [here](https://github.com/wiegertj/EBG/wiki). The following Bash script (13EBG_bootstrap.bash) performs the tasks outlined below:
 
 ```
 #!/bin/bash
