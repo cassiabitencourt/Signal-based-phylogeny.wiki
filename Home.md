@@ -158,7 +158,7 @@ ls -a /path/folder
 ls -a /path/folder > Apocynaceae_all_files.txt
 ```
 
-To remove duplicate lines (names) from a text file in Linux, you can use the sort and uniq commands. However, please keep in mind that some manual editing, such as removing file extensions, will be necessary in advance. For example: delete all "_R1_Tpaired.fastq.gz" or "_R2_Tpaired.fastq.gz". After you make it, here’s how you can do it:
+To remove duplicate lines (names) from a text file in Linux, you can use the sort and uniq commands. However, please keep in mind that some manual editing, such as removing file extensions, will be necessary in advance. For example, delete all "_R1_Tpaired.fastq.gz" and "_R2_Tpaired.fastq.gz". After you make it, here’s how you can do it:
 
 ```
 sort Apocynaceae_all_files.txt | uniq > Apocynaceae_all_uniquenames.txt
@@ -337,7 +337,7 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 # Output file with aligned sequences will be saved in the '/path/mafft/' directory with the suffix '_alM.fasta'
 ```
 
-###  Cleaning the `_R_` (in front of taxa name)
+###  Cleaning the `_R_` (in front of the taxa name)
 To address this step, you'll need to follow the below instructions to identify and remove the undesired `_R_` in front of the names of taxa in the wrong sequence direction after performing the alignment. The provided Python script performs the following (9clean_R_.py):
 
 ```
@@ -434,7 +434,7 @@ CIAlign is a tool designed to enhance sequence alignment quality by removing hig
 
 * Divergence removal based on a customisable percentage identity threshold (e.g. 85%)
 * Retention of specified sequences (e.g., outgroups or specific taxa of interest) using a predefined list
-* Plot the outputs to help to visualise and assess alignment quality before and after processing (**[1] input plot:** create a plot representing the initial alignment data before any divergence removal; **[2] output plot:** the final, filtered alignment showing the effects of divergence removal and how the sequences look after processing; **[3] markup plot:** the plot shows the positions in the alignment where sequences have been removed or retained; **[4] output alignments:** an output file that includes the cleaned alignment)
+* Plot the outputs to help visualise and assess alignment quality before and after processing (**[1] input plot:** create a plot representing the initial alignment data before any divergence removal; **[2] output plot:** the final, filtered alignment showing the effects of divergence removal and how the sequences look after processing; **[3] markup plot:** the plot shows the positions in the alignment where sequences have been removed or retained; **[4] output alignments:** an output file that includes the cleaned alignment)
 
 ```
 #!/bin/bash
@@ -444,8 +444,8 @@ CIAlign is a tool designed to enhance sequence alignment quality by removing hig
 #SBATCH --partition=long                   # Use the "long" partition for jobs that need extended runtime.
 #SBATCH --array=1-353%10                   # Create a job array with task IDs from 1 to 353, running up to 10 tasks simultaneously.
 #SBATCH --ntasks=1                         # Allocate one task per array job (CIAlign runs a single task per file).
-#SBATCH --cpus-per-task=10                 # Assign 10 CPU cores to each task for faster processing.
-#SBATCH --mem=3G                           # Allocate 3GB of memory for each task.
+#SBATCH --cpus-per-task=10                 # Assign CPU cores to each task for faster processing.
+#SBATCH --mem=3G                           # Allocate memory for each task.
 #SBATCH --mail-user=email@kew.org          # Email address to receive job notifications.
 #SBATCH --mail-type=END,FAIL               # Send email notifications when the job ends or fails.
 
@@ -508,8 +508,12 @@ mkdir optrimal_last
 cp *_taper_r_cT.fasta optrimal_last/
 ```
 
-**Run the Step 1 again within the folder optrimal_last/**
+**Run Step 1 again within the folder optrimal_last/**
 
+# Building the phylogenetic tree: gene and species trees
+
+## IQTree 
+### Model estimation
 
 
 ## Author
