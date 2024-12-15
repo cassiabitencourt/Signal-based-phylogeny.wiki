@@ -786,8 +786,7 @@ We also run the wASTRAL to obtain a species tree without annotations for further
 
 ```
 #!/bin/bash
-
-# SBATCH Configuration
+#
 #SBATCH --chdir=/path/raxml/BS       # Set the working directory for the job.
 #SBATCH --job-name=wastral           # Assign a descriptive job name.
 #SBATCH --partition=long             # Use the "long" partition for extended runtime jobs.
