@@ -739,9 +739,8 @@ paste -d "\t" hard-to-analyze.txt genes.txt > All_genes.txt
 rm hard-to-analyze.txt genes.txt
 ```
 
-Finally, you can use this list to exclude hard-to-analyse genes. It is better to create a new directory called hard-to-analyse-genes and copy all genes not targeted as hard-to-analyse or exclude all those.
+Finally, you can use this list to exclude hard-to-analyse genes. It is better to create a new directory called `no-hard-to-analyse-genes` and copy all genes not targeted as hard-to-analyse or exclude all those. For example, from `raxml/`:
 
-For example, from `raxml/`:
 ```
 mkdir no-hard-to-analyse-genes
 cd BS/
@@ -750,6 +749,10 @@ cd ..
 cd no-hard-to-analyse-genes/
 ```
 Then, use `rm` to remove all genes specified in the file "All_genes.txt"
+```
+rm 4471_ebg_median_support_prediction.newick
+```
+In this case, this gene was targeted in the `All_genes.txt`
 
 ## Author
 Cassia Bitencourt
