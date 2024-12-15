@@ -702,8 +702,54 @@ $EBG_EXEC -msa /path/raxml/"$name"_taper_r_cT.fasta \        # Input multiple se
           -o /path/raxml/BS/"$name"_ebg \                    # Output directory for bootstrap results
           -redo \                                            # Option to overwrite existing output
           -raxmlng $raxmlng_EXEC                             # Specify the path to the RAxML-NG executable
+```
+## Extracting difficult-to-analyse genes from RAxML log files
+Hard-to-analyse genes are defined by RAxML-NG Adaptive as those lacking sufficient phylogenetic signal based on several phylogenetic properties, as quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I chose to construct the species tree, both including and excluding these genes, to compare how they influence phylogenetic relationships. The following Bash script (14hard-to-analyse-genes-extraction.bash) performs the tasks outlined below:
 
 ```
+#!/bin/bash
+#We retained hard-to-analyze genes, using 'analyze' with a 'z' to match the spelling in the RAxML output log file# List the files and save the names to hard-to-analyze.txt
+ls raxml_*.raxml.log > hard-to-analyze.txt
+
+# Clear genes.txt to ensure it's empty at the start
+> genes.txt
+
+# For each file listed in hard-to-analyze.txt
+while read f; do
+    # Check if the file contains "hard-to-analyze"
+    if grep -q "hard-to-analyze" "$f"; then
+        # Extract the "hard-to-analyze" line(s)
+        hard_to_analyze_line=$(grep "hard-to-analyze" "$f")
+        
+        # Extract "Reading alignment from file" line if it exists
+        alignment_line=$(grep "Reading alignment from file: .*\.fasta" "$f" | head -n 1)
+        
+        # Combine both lines into a single line with a tab delimiter
+        echo -e "${hard_to_analyze_line}\t${alignment_line}" >> genes.txt
+    else
+        # Add an empty line if "hard-to-analyze" is not found
+        echo -e "" >> genes.txt
+    fi
+done < hard-to-analyze.txt
+
+# Combine the file names with the output in genes.txt using a tab delimiter
+paste -d "\t" hard-to-analyze.txt genes.txt > All_genes.txt
+
+# Remove the intermediate files
+rm hard-to-analyze.txt genes.txt
+```
+
+Finally, you can use this list to exclude hard-to-analyse genes. It is better to create a new directory called hard-to-analyse-genes and copy all genes not targeted as hard-to-analyse or exclude all those.
+
+For example, from `raxml/`:
+```
+mkdir no-hard-to-analyse-genes
+cd BS/
+cp *_ebg_median_support_prediction.newick no-hard-to-analyse-genes/
+cd ..
+cd no-hard-to-analyse-genes/
+```
+Then, use `rm` to remove all genes specified in the file "All_genes.txt"
 
 ## Author
 Cassia Bitencourt
