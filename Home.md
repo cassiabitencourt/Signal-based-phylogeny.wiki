@@ -808,10 +808,16 @@ $WASTRAL_EXEC \
  
 ```
 
+## Species tree using ExaBayes
+We implemented ExaBayes to estimate the species tree, employing Bayesian phylogenetic analyses. It uses a Markov chain Monte Carlo sampling approach to determine the posterior probability of a species tree based on a concatenated matrix and various evolutionary model parameters, such as branch lengths and substitution rates. The following Bash script (16Exabayes_allcleanEBGgenes.bash) performs the tasks outlined below:
+
+```
+```
+
 ## Author
 Cassia Bitencourt
 
-Future Leader Fellow, Priority 2 - Trait, Diversity and Function
+Kew Research Fellow, Priority 2 - Trait, Diversity and Function
 
 Royal Botanic Gardens, Kew 
 
