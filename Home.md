@@ -821,7 +821,7 @@ We implemented ExaBayes to estimate the species tree, employing Bayesian phyloge
 #SBATCH --ntasks=2                 # Request 2 tasks
 #SBATCH --cpus-per-task=8          # Allocate CPUs per task
 #SBATCH --mem=64G                  # Allocate memory for the job
-#SBATCH --mail-user=c.bitencourt@kew.org  # Specify the email address for notifications
+#SBATCH --mail-user=your@email.org  # Specify the email address for notifications
 #SBATCH --mail-type=END,FAIL        # Send notifications when the job ends or fails
 
 # Set the path to the ExaBayes executable
