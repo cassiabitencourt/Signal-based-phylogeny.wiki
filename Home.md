@@ -836,6 +836,7 @@ $ExaBayes_EXEC -f Concatenated_Alignment.phy \   # Input concatenated alignment 
              -c config_F.nex \                   # Use a configuration file for ExaBayes settings
              -M 0                                # Specify the memory mode (0 fastest but more memory consumption)
 ```
+Alternatively, you can run ExaBayes on CIPRES: https://www.phylo.org/
 
 ## Rooting the species tree
 In this study, we used 14 species as outgroups. To achieve this, we employed the package phyx: https://github.com/FePhyFoFum/phyx.
