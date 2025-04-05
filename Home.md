@@ -837,6 +837,14 @@ $ExaBayes_EXEC -f Concatenated_Alignment.phy \   # Input concatenated alignment 
              -M 0                                # Specify the memory mode (0 fastest but more memory consumption)
 ```
 
+## Rooting the species tree
+In this study, we used 14 species as outgroups. To do so, we used the package phyx: https://github.com/FePhyFoFum/phyx.
+Additional information about current programs and usage within phyx is available here: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Please find below the command used to date the Apocynaceae species tree.
+
+```
+/opt/homebrew/bin/pxrr -t Apocynaceae_final_RAxML_allcleanebg.tre -g Utania_racemosa_PAFTOL005230,Chironia_baccifera_PAFTOL005228,Gelsemium_elegans_SRR12009649,Psychotria_borbonica_PAFTOL021587,Schizocolea_linderi_PAFTOL005887,Plocama_calabrica_PAFTOL021615,Ophiorrhiza_winkleri_PAFTOL005263,Luculia_pinceana_PAFTOL005309,Didymosalpinx_norae_PAFTOL021419,Antonia_ovata_PAFTOL005873,Strychnos_splendens_PAFTOL005235,Neuburgia_corynocarpa_PAFTOL007837,Spigelia_pulchella_PAFTOL005874,Geniostoma_borbonicum_PAFTOL006558 > SpeciesTree_PxrrRooted_Apocynaceae_final_RAxML_allcleanebg.tre
+```
+
 ## Author
 Cassia Bitencourt
 
