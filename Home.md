@@ -751,6 +751,8 @@ $WASTRAL_EXEC --mode 1 -R --support 3 -o /path/raxml/BS/NTraxml_allebg_wastral.f
 
 ```
 
+Now, with no wASTRAL annotation:
+
 ```
 #!/bin/bash
 #
