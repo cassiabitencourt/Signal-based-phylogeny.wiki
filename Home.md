@@ -180,7 +180,7 @@ This final file is essential for the subsequent steps.
 To proceed, you will need to utilise HybPiper. For comprehensive information on installation and usage, please refer to the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource offers detailed guidance on setting up the software, running analyses, and interpreting results.
 
 
-## Assemble - Script (4assemble_HybPiper.bash):
+## Assemble - Script (3assemble_HybPiper.bash):
 
 The script executes a "hybPiper assemble" for targeted loci across a set of samples using the Angiosperms353 bait set (see https://academic.oup.com/sysbio/article/68/4/594/5237557). The workflow effectively manages temporary data storage, processes each sample in parallel, and transfers the results to a persistent directory. 
 
@@ -240,7 +240,7 @@ parallel 'cp -r {} /path/assembly/' ::: *
 
 ```
 
-## HybPiper Stats - Script (5stats.bash):
+## HybPiper Stats - Script (4stats.bash):
 This step generates a summary of assembly statistics for the targeted genes, offering insights into the quality and completeness of the gene recovery process. These statistics are essential for identifying any problematic samples or genes before proceeding to downstream analyses. 
 
 ```
@@ -262,7 +262,7 @@ hybpiper stats \
 
 ```
 
-## HybPiper gene recovery - Script (6retrieve_sequences.bash):
+## HybPiper gene recovery - Script (5retrieve_sequences.bash):
 
 ```
 #!/bin/bash
@@ -287,7 +287,7 @@ hybpiper retrieve_sequences dna \
 
 ```
 
-### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools.. Script (7FNAtoFASTA.bash):
+### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools.. Script (6FNAtoFASTA.bash):
 
 ```
 for file in *.FNA; do
@@ -296,7 +296,7 @@ done
 ```
 
 # After the HybPiper: alignment and cleaning process
-## (i) Alignment - Script (8mafft.bash):
+## (i) Alignment - Script (7mafft.bash):
 This script performs multiple sequence alignments using the MAFFT linsi algorithm ([MAFFT software](https://mafft.cbrc.jp/alignment/software/)). It processes each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is selected for its accuracy in alignment, with settings that adjust the sequence direction and permit a maximum of 1000 iterations. 
 
 ```
@@ -406,7 +406,7 @@ xvfb-run Rscript –vanilla optrimal.R
 
 Note: if the final command does not work, please run the following command separately: ```Rscript optrimal.R```
 
-### Step 2: CIAlign - Script (10.1CIalign.bash):
+### Step 2: CIAlign - Script (8CIalign.bash):
 
 CIAlign is a tool designed to improve the quality of sequence alignments by removing highly divergent sequences. It retains specific sequences, such as outgroups, even if they are divergent, ensuring that only sufficiently similar sequences remain. 
 
@@ -455,7 +455,7 @@ CIAlign \
 
 ```
 
-### Step 3: TAPER - Script (10.2taper.bash):
+### Step 3: TAPER - Script (9taper.bash):
 We use TAPER to process a set of gene sequence files, correcting errors in multiple sequence alignments. 
 
 ```
@@ -507,7 +507,7 @@ IQtree is also applicable for estimating both gene and species trees; I employed
 
 Among these methods, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only enhanced accuracy but also revealed subtle patterns within the data, paving the way for further advancements in species tree estimation methods. For additional information, see [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
 
-## IQTree http://www.iqtree.org/doc/ - Script (11IQtree.bash)
+## IQTree http://www.iqtree.org/doc/ - Script (10IQtree.bash)
 
 ### Estimate Model of Nucleotide Substitution
 
@@ -612,7 +612,7 @@ cp All_models_4_models.txt raxml/
 cp All_models_4_names.txt raxml/
 
 ```
-## RAxML-NG Adaptive - Script (12RAxML-NG-adaptive.bash):
+## RAxML-NG Adaptive - Script (11RAxML-NG-adaptive.bash):
 
 I chose RAxML-NG adaptive for phylogenetic inference due to its significant advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
 
@@ -657,8 +657,9 @@ $RAxMLadaptive_EXEC \
 
 ```
 
-## EBG: Educated Bootstrap Guesser
-The EBG tool predicts nonparametric Felsenstein bootstrap support for phylogenies from RAxML-NG. For more information on EBG, see the documentation [here](https://github.com/wiegertj/EBG/wiki). The following Bash script (13EBG_bootstrap.bash) executes the outlined tasks:
+## EBG: Educated Bootstrap Guesser - Script (12EBG_bootstrap.bash):
+
+The EBG tool predicts nonparametric Felsenstein bootstrap support for phylogenies from RAxML-NG. For more information on EBG, see the documentation [here](https://github.com/wiegertj/EBG/wiki). 
 
 ```
 #!/bin/bash
@@ -699,7 +700,7 @@ $EBG_EXEC -msa /path/raxml/"$name"_taper_r_cT.fasta \
 
 ```
 
-## Extracting Difficult-to-Analyse Genes from RAxML Log Files - Script (14hard-to-analyse-genes-extraction.bash):
+## Extracting Difficult-to-Analyse Genes from RAxML Log Files - Script (13hard-to-analyse-genes-extraction.bash):
 
 Hard-to-analyse genes, as defined by RAxML-NG Adaptive, are those that lack sufficient phylogenetic signal based on various phylogenetic properties, quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I constructed the species tree both with and without these genes to assess their impact on phylogenetic relationships. 
 
@@ -753,8 +754,9 @@ rm 4471_ebg_median_support_prediction.newick
 ```
 In this case, the gene was targeted in the `All_genes.txt` file.
 
-### Species Tree Using Weighted ASTRAL
-We utilised wASTRAL to estimate the species tree, employing the `-h` version to reduce the influence of quartets with low support and long terminal branches. The following Bash script (15wastral_full.bash) executes the tasks outlined below:
+### Species Tree Using Weighted ASTRAL - Script (14wastral_full.bash):
+
+We utilised wASTRAL to estimate the species tree, employing the `-h` version to reduce the influence of quartets with low support and long terminal branches. 
 
 ```
 
