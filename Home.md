@@ -21,7 +21,7 @@ done > raw_reads_summary_after_rename.txt
 
 ```
 
-# Pre-analysis and File Preparation
+# Pre-analysis and file preparation
 ## Quality Control with FastQC and MultiQC - Script (1check_quality_sequencing.bash):
 This script conducts quality control (QC) checks on raw sequencing data using FastQC, followed by a summarisation of the results with MultiQC. This process is crucial to ensure that the data quality meets established standards before any further analyses are undertaken. 
 
@@ -118,7 +118,7 @@ multiqc /path/Apocynaceae_allraw_2024/trimmed_files
 
 Note: If preferred, you may find it beneficial to repeat the quality checking after trimming, as outlined in the section "Quality Control with FastQC and MultiQC" above.
 
-## List of Files for Downstream Analyses
+## List of files for downstream analyses
 To obtain a list of all files in a folder using Linux, use the `ls` command with the `-a` option. This command lists all files, including hidden ones, in the specified directory. Additionally, you can save the output of the `ls` command to a text file by using output redirection. Here's how to do it:
 
 ``` 
@@ -248,7 +248,7 @@ hybpiper retrieve_sequences dna \
 
 ```
 
-### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools.. Script (6FNAtoFASTA.bash):
+### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools. Script (6FNAtoFASTA.bash):
 
 ```
 for file in *.FNA; do
@@ -292,13 +292,13 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 ###  Ensure you verify and exclude `_R_` (preceding the taxa name) due to the reverse complement. Alternatively, use the correct MAFFT parameters to avoid these issues. For guidance on the appropriate commands, you can refer to the MAFFT help section by using the command: `mafft --help`.
 
 
-## (ii) Cleaning the Alignment Output
+## (ii) Cleaning the alignment output
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
 This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
 
 Alignments that exceed a data loss cap (default set at 30%) are excluded. This method effectively accounts for missing data in each dataset, avoiding excessive trimming by employing dynamic thresholds rather than a fixed gap cutoff (for example, the parameter "-gt 0.60" in trimAl). This approach reduces the risk of losing informative data in certain datasets.
 
-**Input Requirements:**  
+**Input requirements:**  
 - The R script `optrimal.R`  
 - A text file listing trimming thresholds (`cutoff_trim.txt`)  
 - Correct paths for the working directory and trimAl  
@@ -306,7 +306,7 @@ Alignments that exceed a data loss cap (default set at 30%) are excluded. This m
 
 All files, including `PASTA_taster.bash`, must be placed in the same folder as the alignment files. 
 
-**Outputs Include:**  
+**Outputs include:**  
 - Optimally trimmed alignments  
 - Data loss summaries  
 - Graphs  
@@ -451,7 +451,7 @@ JULIA_EXEC=/path/apps/TAPER/correction_multi.jl
 
 ```
 
-### Step 4: Repeat Step 1
+### Step 4: repeat step 1
 Before proceeding with the downstream analyses, repeat Step 1. To do this, create a copy of the TAPER output files in a new folder and run `PASTA_taster.bash` again. Follow the commands provided below:
 
 ```
@@ -462,7 +462,7 @@ cp *_taper_r_cT.fasta optrimal_last/
 
 **Run Step 1 again within the folder `optrimal_last/`**
 
-# Building the Phylogenetic Tree: Gene and Species Trees
+# Building the phylogenetic tree: gene and species trees
 
 To estimate gene trees, we begin by selecting an appropriate nucleotide substitution model using IQtree. After selecting the model, the output from IQtree can be modified for use in RAxML-NG (specifically, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which allows for the extraction and adjustment of the best-fit model from IQtree log files. Gene tree estimation is then conducted using maximum likelihood methods in adaptive RAxML-NG, with the option to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and to implement machine learning techniques for handling large datasets.
 
@@ -475,7 +475,7 @@ Among these methods, wASTRAL-h demonstrated the highest accuracy and consistentl
 
 ## IQTree http://www.iqtree.org/doc/ - Script (10IQtree.bash)
 
-### Estimate Model of Nucleotide Substitution
+### Estimate model of nucleotide substitution
 
 This script automates the phylogenetic analysis of gene alignments using IQ-TREE2. It processes 50 genes in parallel through an array job, allowing up to 10 tasks to run simultaneously. For each gene, the script identifies the input alignment file, selects the best-fit nucleotide substitution model using ModelFinder (based on AICc), and constructs a maximum-likelihood tree with 1000 ultrafast bootstrap replicates to support the branches.
 
@@ -516,7 +516,7 @@ parallel 'cp -r {} /path/IQtree/' ::: *
 
 ```
 
-## Extracting and Formatting Models from IQ-TREE Log Files
+## Extracting and formatting models from IQ-TREE log files
 
 ### Step 1: Extracting
 To extract the best-fit models for all alignments, navigate to the directory containing the IQ-TREE output files and execute the following commands:
@@ -530,7 +530,7 @@ rm file_names.txt models.txt
 ```
 This generates a file named All_models.txt, which includes the log file names along with their corresponding best-fit models.
 
-### Step 2: Format the Model List
+### Step 2: Format the model list
 To retain only the alignment file names along with their best-fit models, execute the command below:
 
 ```
@@ -539,7 +539,7 @@ sed -e 's/.fasta.log//g' \
     -e 's/ chosen according to AICc//g' All_models.txt > All_models_2.txt
 ```
 
-### Step 3: Review Model Names
+### Step 3: Review model names
 Extract and sort the models to identify any inconsistencies with the RAxML-NG naming conventions.
 
 ```
@@ -550,7 +550,7 @@ sort -u All_models_2_models.txt > All_models_2_models_su.txt
 
 To review the models manually, open the All_models_2_models_su.txt file in Excel. Identify any model names that require adjustment for compatibility with RAxML-NG.
 
-### Step 4: Edit Model Names for Compatibility
+### Step 4: Edit model names for compatibility
 
 Create a command to replace any incompatible model names. For instance:
 
@@ -670,7 +670,7 @@ $EBG_EXEC -msa /path/raxml/"$name"_taper_r_cT.fasta \
 
 ```
 
-## Extracting Difficult-to-Analyse Genes from RAxML Log Files - Script (13hard-to-analyse-genes-extraction.bash):
+## Extracting difficult-to-analyse genes from RAxML log files - Script (13hard-to-analyse-genes-extraction.bash):
 
 Hard-to-analyse genes, as defined by RAxML-NG Adaptive, are those that lack sufficient phylogenetic signal based on various phylogenetic properties, quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I constructed the species tree both with and without these genes to assess their impact on phylogenetic relationships. 
 
@@ -776,7 +776,7 @@ $WASTRAL_EXEC \
  
 ```
 
-## Rooting the Species Tree
+## Rooting the species tree
 
 In this study, we utilised 14 species as outgroups to root the species tree. We employed the phyx package for this purpose. For more information on the current programmes and their usage within phyx, please visit: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Below is the command used to date the Apocynaceae species tree.
 
