@@ -330,7 +330,7 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 
 ###  Ensure you verify and exclude `_R_` (preceding the taxa name) due to the reverse complement. Alternatively, use the correct MAFFT parameters to avoid these issues. For guidance on the appropriate commands, you can refer to the MAFFT help section by using the command: `mafft --help`.
 
-## Cleaning the Alignment Output
+## (ii) Cleaning the Alignment Output
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
 This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
 
