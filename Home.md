@@ -5,7 +5,7 @@ We recommend running each job as a test initially—using five files, for exampl
 
 ## Raw data manipulation
   
-Ensure your raw data is correctly formatted as follows: e.g. **Stachytarpheta_ajugaefolia_CB343_R1.fastq.gz**.   
+Ensure your raw data is correctly formatted as follows: e.g. **Adenium_obesum_PAFTOL004037_R1.fastq.gz**.   
   
 ## Checking the Number of Reads in Raw Data - Script (0Count_raw_reads.bash):
 Before conducting downstream analyses, it is crucial to evaluate the number of reads in your raw data to avoid the inclusion of rogue taxa. This assessment helps you identify which files meet your threshold for further processing. Retain files with more than 50,000 reads for downstream quality checks. However, if your tests indicate reliability, you may include files with at least 40,000 reads after constructing a dirty tree that includes all data.
