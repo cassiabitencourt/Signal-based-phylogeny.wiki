@@ -1,24 +1,26 @@
 # Background
-This repository provides a phylogenomic pipeline to streamline file management and data preparation for evolutionary analysis. The methods below were used for the Apocynaceae paper (link to the DOI), and so the examples follow our folder/files setup. All the scripts and commands below are placed in the folder called [scripts](https://github.com/cassiabitencourt/Phylogenomics-of-Apocynaceae/tree/main/scripts) and mostly written as slurm job files for submission as required by the UKCropDiversity-HPC [see this link](https://doi.org/10.1002/ppp3.10607). To better understand the slurm job scheduling system, [please check here](https://slurm.schedmd.com/sbatch.html). Finally, for the memory and CPU setting up, we suggest you run each job as a test first - for example, five files. After the job is finished, you will receive an email showing how much memory you asked for and how much you used - so you will be able to adjust your slum settings. Remember, this quantity can vary between files and so it is better to extrapolate a little bit but only a little. The HPC community will thank you for the best practice!
+The methods described below were employed for the Apocynaceae paper (link to the DOI), with examples aligned to our folder and file setup. All scripts and commands are located in the [scripts](https://github.com/cassiabitencourt/Phylogenomics-of-Apocynaceae/tree/main/scripts) folder, primarily formatted as Slurm job files for submission as required by the UKCropDiversity-HPC [see this link](https://doi.org/10.1002/ppp3.10607). To gain a better understanding of the Slurm job scheduling system, [please check here](https://slurm.schedmd.com/sbatch.html). 
 
-## Raw data manipulation
-The first step ensures consistent file naming based on mappings provided in an Excel file. Using Python, the script (rename_fastq.py):
+We recommend running each job as a test initially—using five files, for example. Once the job completes, you will receive an email detailing the memory you requested versus what was actually used. This information will help you adjust your Slurm settings accordingly. Keep in mind that memory usage can vary between files, so it is wise to extrapolate slightly, but only by a small margin. Adhering to this practice will be appreciated by the HPC community!
 
-* Reads the Excel file (Table_Apocynaceae_names.xlsx) containing columns old_names and new_names.
-* Rename files in the specified folder (Apocynaceae_allraw_2024) to match the new naming conventions.
-
-### Input:
-* An Excel file with old_names and new_names columns.
-* A folder containing R1 and R2 files to be renamed.
-
-### Output:
-* Just so you know - files in the target folder are renamed according to the Excel file mappings.
+## Raw data manipulation - Script (0rename_fastq.py):  
+The first step ensures consistent file naming based on mappings provided in an Excel file.   
+  
+* Reads the Excel file (Table_Apocynaceae_names.xlsx) containing the columns old_names and new_names.  
+* Renames files in the specified folder (e.g., Apocynaceae_allraw_2024) to match the new naming conventions.  
+  
+### Input  
+* An Excel file with old_names and new_names columns.  
+* A folder containing R1 and R2 files to be renamed.  
+  
+### Output  
+* Files renamed according to the Excel names.
 
 ```
 import os
 import pandas as pd
 
-### Replace this with the actual path to your Excel file
+# Paths
 folder_path = "/path/Apocynaceae_allraw_2024"
 excel_path = "/path/Apocynaceae_allraw_2024/Table_Apocynaceae_names.xlsx"
 
@@ -45,12 +47,8 @@ for old_name, new_name in rename_dict.items():
         print(f"File not found: {old_name}")
 ```
 
-## Checking the number of reads in raw data
-Before proceeding to downstream analyses, evaluating the number of reads in your raw data is essential to avoid rogue taxa. This step lets you determine which files meet your threshold for further processing. Files with more than 50,000 reads are retained for downstream quality checks. However, after making a dirty tree, including everything, you may be able to include files with at least 40,000 reads based on your tests and if they were placed in a reliable position. The provided Bash script performs the following (0Count_raw_reads.bash):
-
-* Iterates through all raw FASTQ files (*_R*.fastq.gz) in the directory.
-* Calculates the number of reads in each file (a single read corresponds to four lines in the FASTQ format).
-* Outputs a summary of the file names and their respective read counts into a tab-separated file called raw_reads_summary_after_rename.txt.
+## Checking the Number of Reads in Raw Data - Script (0Count_raw_reads.bash):
+Before conducting downstream analyses, it is crucial to evaluate the number of reads in your raw data to avoid the inclusion of rogue taxa. This assessment helps you identify which files meet your threshold for further processing. Retain files with more than 50,000 reads for downstream quality checks. However, if your tests indicate reliability, you may include files with at least 40,000 reads after constructing a dirty tree that includes all data.
 
 ```
 #!/bin/bash
@@ -62,70 +60,75 @@ for f in *_R*.fastq.gz; do
 done > raw_reads_summary_after_rename.txt
 ```
 
-# Pre-analysis and file preparation
-## Quality control with FastQC and MultiQC
-This script performs quality control (QC) checks on raw sequencing data using FastQC and summarises the results using MultiQC. The process ensures that data quality meets standards before proceeding with further analyses. The provided Bash script performs the following (1check_quality_sequencing.bash):
+# Pre-analysis and File Preparation - Script (1check_quality_sequencing.bash):
+## Quality Control with FastQC and MultiQC
+This script conducts quality control (QC) checks on raw sequencing data using FastQC, followed by a summarisation of the results with MultiQC. This process is crucial to ensure that the data quality meets established standards before any further analyses are undertaken. 
 
-* FastQC ensures that sequencing data meets quality thresholds
-* MultiQC simplifies QC review by compiling all individual reports into a unified document, aiding in identifying potential issues across samples
+* FastQC: Assesses sequencing data to confirm it meets quality thresholds.
+* MultiQC: Compiles individual QC reports into a single, comprehensive document, facilitating the identification of potential issues across samples.
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the input raw data files are located
-#SBATCH --job-name=fastqc                      # Names the job as "fastqc"
-#SBATCH --partition=long                       # Specifies the "long" partition for jobs requiring extended runtime
-#SBATCH --ntasks=1                             # Allocates one task for the job (since FastQC runs as a single task per file)
-#SBATCH --cpus-per-task=4                      # Allocates cores per task to speed up the FastQC analysis
-#SBATCH --mem=4G                               # Allocates memory for the job
-#SBATCH --export=ALL                           # Exports all environment variables to the job
-#SBATCH --mail-user=email@kew.org              # Email address for notifications about job status
-#SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
+#SBATCH --chdir=/path/Apocynaceae_allraw_2024
+#SBATCH --job-name=fastqc
+#SBATCH --partition=long
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=4G
+#SBATCH --export=ALL
+#SBATCH --mail-user=email@kew.org
+#SBATCH --mail-type=END,FAIL
 
-# Run FastQC on all FASTQ files in the current directory
+# Run FastQC on all FASTQ files in the current directory.
 for f in *.fastq.gz; 
 do (fastqc $f); 
 done
-# Loops through all files ending with `.fastq.gz` in the working directory
-# Executes FastQC on each file to generate quality reports (.zip and .html files)
+# Loops through all files ending with `.fastq.gz` in the working directory.
+# Executes FastQC on each file to generate quality reports (.zip and .html files).
 
-# Create a directory to store the FastQC output
+# Create a directory to store the FastQC output.
 mkdir /path/Apocynaceae_allraw_2024/fastqc_pre_trim_all
-# Creates a subdirectory named "fastqc_pre_trim_all" to organise FastQC reports
+# Creates a subdirectory named "fastqc_pre_trim_all" to organise FastQC reports.
 
-# Move FastQC output files to the newly created directory
+# Move FastQC output files to the newly created directory.
 mv *.zip /path/Apocynaceae_allraw_2024/fastqc_pre_trim_all
 mv *.html /path/Apocynaceae_allraw_2024/fastqc_pre_trim_all
-# Moves the .zip and .html files generated by FastQC to the "fastqc_pre_trim_all" directory
+# Moves the .zip and .html files generated by FastQC to the "fastqc_pre_trim_all" directory.
 
-# Use MultiQC to aggregate and summarise FastQC reports
+# Use MultiQC to aggregate and summarise FastQC reports.
 # https://protect-eu.mimecast.com/s/KNJjCJNR8HBXL6VuGJ4GB/
 multiqc ./
-# Aggregates all FastQC output files in the current directory into a single MultiQC report
-# This provides a comprehensive summary of quality metrics for all sequencing files
-```
-## Read trimming
-This script performs read trimming using Trimmomatic, a tool for removing low-quality sequences and adapters from paired-end sequencing data. The process optimises data quality for downstream analyses and generates a summary report using MultiQC. The provided Bash script performs the following (2trimmomatic_faster.bash):
+# Aggregates all FastQC output files in the current directory into a single MultiQC report.
+# This provides a comprehensive summary of quality metrics for all sequencing files.
 
-* Trims all paired-end reads in the directory ([1] removes adapters and low-quality bases, [2] discards reads shorter than 36 bases and [3] outputs trimmed paired and unpaired reads)
-* Organises trimmed files into a trimmed_files directory
-* Runs MultiQC to collate QC reports into a single summary
-* Leaves reviewing and further filtering of results for manual inspection
+```
+
+## Read trimming - Script (2trimmomatic_faster.bash):
+This script uses Trimmomatic to perform read trimming on paired-end sequencing data, effectively removing low-quality sequences and adapters to optimise data quality for downstream analyses. 
+
+* Trims all paired-end reads in the directory by:
+  1. Removing adapters and low-quality bases
+  2. Discarding reads shorter than 36 bases
+  3. Outputting both trimmed paired and unpaired reads
+* Organises the trimmed files into a directory named `trimmed_files`
+* Runs MultiQC to compile quality control reports into a single summary
+* Leaves the reviewing and further filtering of results for manual inspection.
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/Apocynaceae_allraw_2024  # Sets the working directory to where the raw data files are located
-#SBATCH --job-name=trimmomatic                 # Names the job as "trimmomatic"
-#SBATCH --partition=himem                      # Specifies the "himem" partition for jobs that require a large amount of memory
-#SBATCH --ntasks=2                             # Allocates two tasks for the job (since Trimmomatic can run multiple tasks in parallel)
-#SBATCH --cpus-per-task=4                      # Allocates cores per task to optimise processing (this matches with NUM_THREADS in the script)
-#SBATCH --mem=24G                              # Allocates memory for the job
-#SBATCH --mail-user=email@kew.org              # Email address for notifications about job status
-#SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
+#SBATCH --chdir=/path/Apocynaceae_allraw_2024
+#SBATCH --job-name=trimmomatic
+#SBATCH --partition=himem
+#SBATCH --ntasks=2
+#SBATCH --cpus-per-task=4  
+#SBATCH --mem=24G
+#SBATCH --mail-user=email@kew.org
+#SBATCH --mail-type=END,FAIL
 
 # Define the number of threads to use for Trimmomatic
-NUM_THREADS=4  # Adjust this based on the optimal performance observed during testing
+NUM_THREADS=4  
 
 # Run Trimmomatic in parallel for each pair of reads
 for f in *R1.fastq.gz; do
@@ -148,46 +151,49 @@ multiqc /path/Apocynaceae_allraw_2024/trimmed_files
 
 # Look at the FastQC results and decide if further actions are needed
 # This part is left to be implemented by you as it depends on your specific requirements
-```
-Note: If preferred, it may be helpful to repeat the quality checking after trimming (refer to "Quality Control with FastQC and MultiQC" above).
 
-## List of files for downstream analyses
-To obtain a list of all files in a folder using Linux, you can use the ls command with the -a option. This option lists all files, including hidden files, in the specified directory. Also, you can save the output of the ls command to a text file using output redirection. Here's how you can do it:
+```
+Note: If preferred, you may find it beneficial to repeat the quality checking after trimming, as outlined in the section "Quality Control with FastQC and MultiQC" above.
+
+## List of Files for Downstream Analyses
+To obtain a list of all files in a folder using Linux, use the `ls` command with the `-a` option. This command lists all files, including hidden ones, in the specified directory. Additionally, you can save the output of the `ls` command to a text file by using output redirection. Here's how to do it:
+
 ``` 
 ls -a /path/folder
 ls -a /path/folder > Apocynaceae_all_files.txt
 ```
 
-To remove duplicate lines (names) from a text file in Linux, you can use the sort and uniq commands. However, please keep in mind that some manual editing, such as removing file extensions, will be necessary in advance. For example, delete all "_R1_Tpaired.fastq.gz" and "_R2_Tpaired.fastq.gz". After you make it, here’s how you can do it:
+To remove duplicate lines (names) from a text file in Linux, you can use the `sort` and `uniq` commands. Before running these commands, ensure to edit the file manually to remove any file extensions, such as "_R1_Tpaired.fastq.gz" and "_R2_Tpaired.fastq.gz". Once you've made these edits, you can proceed with the commands.
 
 ```
 sort Apocynaceae_all_files.txt | uniq > Apocynaceae_all_uniquenames.txt
 ```
-This final file will be required for the subsequent steps.
+This final file is essential for the subsequent steps.
 
-#  Using HybPiper
-From this point onwards, you will need HybPiper to complete the subsequent steps. For detailed information on installation and usage, please take a look at the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource provides comprehensive guidance on setting up the software, running analyses and interpreting results.
+## Using HybPiper
 
-## Assemble
-This script runs a "hybPiper assemble" of targeted loci for a set of samples using the Angiosperms353 bait set (see https://academic.oup.com/sysbio/article/68/4/594/5237557). The workflow includes handling temporary data storage, processing each sample in parallel, and copying the results to a persistent directory. The provided Bash script performs the following (4assemble_HybPiper.bash):
+To proceed, you will need to utilise HybPiper. For comprehensive information on installation and usage, please refer to the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource offers detailed guidance on setting up the software, running analyses, and interpreting results.
 
-* Each sample results in a folder containing subfolders for each gene, with concatenated exon sequences
-* The results are successfully transferred to a permanent location to avoid deletion from the temporary scratch storage
-* This script ensures efficient parallel processing of multiple samples, handles large volumes of temporary data, and ensures that results are saved before the job ends
+## Assemble - Script (4assemble_HybPiper.bash):
+
+The script executes a "hybPiper assemble" for targeted loci across a set of samples using the Angiosperms353 bait set (see https://academic.oup.com/sysbio/article/68/4/594/5237557). The workflow effectively manages temporary data storage, processes each sample in parallel, and transfers the results to a persistent directory. 
+
+* Each sample generates a folder containing subfolders for each gene, complete with concatenated exon sequences.
+* Results are successfully moved to a permanent location, ensuring they are not deleted from temporary scratch storage.
+* The script guarantees efficient parallel processing of multiple samples, adeptly handles large volumes of temporary data, and secures results before the job concludes.
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/assembly     # Sets the working directory for the job to '/path/assembly'
-#SBATCH --job-name=assemble        # Names the job as "assemble"
-#SBATCH --partition=long           # Specifies the "long" partition for jobs that are expected to run for extended periods
-#SBATCH --array=1-353%10           # Creates an array of jobs (1 to 353), with a maximum of 10 jobs running in parallel at once
-#SBATCH --ntasks=1                 # Allocates task for each array job (each array element will be processed individually)
-#SBATCH --cpus-per-task=10         # Allocates CPU cores per task to allow for parallel processing
-#SBATCH --mem=28G                  # Allocates memory for the job to ensure adequate resources for memory-heavy tasks
-#SBATCH --mail-user=email@kew.org  # Specifies the email address for receiving notifications about the job status
-#SBATCH --mail-type=END,FAIL       # Sends email notifications when the job ends or fails
-
+#SBATCH--chdir=/path/assembly
+#SBATCH --job-name=assemble
+#SBATCH --partition=long
+#SBATCH --array=1-353%10   
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=10
+#SBATCH --mem=28G
+#SBATCH --mail-user=email@kew.org
+#SBATCH --mail-type=END,FAIL
 
 # Output the current task ID from the job array
 echo $SLURM_ARRAY_TASK_ID
@@ -195,106 +201,87 @@ echo $SLURM_ARRAY_TASK_ID
 # Extract the sample name for the current task
 name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Apocynaceae_all_uniquenames.txt)
 
-# Print the sample name to verify the correctness
+# Print the sample name to verify correctness
 echo $name
 
 # Notes about temporary storage:
-# HybPiper generates many temporary files and directories. These are stored in local scratch space ($TMPDIR), which is deleted after the job is completed.
-# Results must be copied to a permanent directory before the job ends to prevent data loss.
+# HybPiper generates many temporary files and directories. These are stored in local scratch space ($TMPDIR), which is deleted after the job completes
+# Results must be copied to a permanent directory before the job ends to prevent data loss
 # Documentation: https://help.cropdiversity.ac.uk/data-storage.html#local-scratch
 
 # Change to the local scratch directory
 cd $TMPDIR
 
-# --- Optional Step: Unzipping Files ---
-# If trimmed read files are compressed, they need to be unzipped first. Uncomment the following line if necessary:
+# If trimmed read files are compressed, they must be unzipped first. Uncomment the following line if necessary:
 # parallel -j12 "gunzip {}" ::: *.fastq.gz
 
-# --- Run HybPiper ---
-# HybPiper is used to assemble targeted loci for the current sample.
+# HybPiper is used to assemble targeted loci for the current sample
 hybpiper assemble \
-  -t_aa /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.pep \  # Input target sequences in protein format
-  --readfiles /path/trimmed_file/"$name"_R1_Tpaired.fastq.gz /path/trimmed_file/"$name"_R2_Tpaired.fastq.gz \  # Input paired-end reads for the sample
-  --prefix $name \                       # Prefix for output files, using the sample name
-  --diamond \                            # Use DIAMOND aligner for protein-level alignment
-  --diamond_sensitivity mid-sensitive \  # Sets the alignment sensitivity level
-  --cov_cutoff 8 \                       # Minimum coverage threshold for including loci
-  --run_intronerate \                    # Run Intronerate to identify intron-exon boundaries
-  --cpu ${SLURM_CPUS_PER_TASK}           # Allocates CPU resources based on the SLURM configuration
+  -t_aa /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.pep \  
+  --readfiles /path/trimmed_file/"$name"_R1_Tpaired.fastq.gz /path/trimmed_file/"$name"_R2_Tpaired.fastq.gz \  
+  --prefix $name \                       
+  --diamond \                            
+  --diamond_sensitivity mid-sensitive \ 
+  --cov_cutoff 8 \                       
+  --run_intronerate \                   
+  --cpu ${SLURM_CPUS_PER_TASK}           
 
-# At this stage, HybPiper creates a folder for each sample, with subfolders containing concatenated exon sequences for each gene.
+# At this stage, HybPiper creates a folder for each sample, with subfolders containing concatenated exon sequences for each gene
 
-# --- Copy Results Back ---
 # Copy folders and files from the local scratch directory to the permanent directory to avoid data loss
-parallel 'cp -r {} /path/assembly/' ::: *  # Copy all folders
-parallel 'cp {} /path/assembly/' ::: *    # Copy all files
+parallel 'cp -r {} /path/assembly/' ::: *  
+#parallel 'cp {} /path/assembly/' ::: *   
+
 ```
 
-## HybPiper stats
-This step generates a summary of assembly statistics for the targeted genes, providing insights into the quality and completeness of the gene recovery process. The statistics can help identify any problematic samples or genes before proceeding to downstream analyses. The provided Bash script performs the following (5stats.bash):
+## HybPiper Stats - Script (5stats.bash):
+This step generates a summary of assembly statistics for the targeted genes, offering insights into the quality and completeness of the gene recovery process. These statistics are essential for identifying any problematic samples or genes before proceeding to downstream analyses. 
 
 ```
 #!/bin/bash
 #
-#SBATCH--chdir=/path/assembly          # Sets the working directory for the job
-#SBATCH --job-name=stats               # Names the job "stats"
-#SBATCH --partition=long               # Specifies the "long" partition for jobs requiring extended runtime
-#SBATCH --ntasks=1                     # Allocates one task for the job
-#SBATCH --cpus-per-task=10             # Allocates CPU cores for the task
-#SBATCH --mem=24G                      # Allocates memory
-#SBATCH --mail-user=email@kew.org      # Email address for job notifications
-#SBATCH --mail-type=END,FAIL           # Sends notifications when the job ends or fails
+#SBATCH--chdir=/path/assembly          
+#SBATCH --job-name=stats               
+#SBATCH --partition=long               
+#SBATCH --ntasks=1                    
+#SBATCH --cpus-per-task=10             
+#SBATCH --mem=24G                     
+#SBATCH --mail-user=email@kew.org  
+#SBATCH --mail-type=END,FAIL           
 
-# --- Generate Statistics Using HybPiper ---
-# This step computes assembly statistics for the targeted genes using HybPiper.
-
+# This step computes assembly statistics for the targeted genes using HybPiper
 hybpiper stats \
-  -t_aa /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.pep \  # Path to the target amino acid reference sequences
-  gene /path/scripts/Apocynaceae_all_uniquenames.txt                                     # Gene type and list of sample names
+  -t_aa /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.pep \  
+  gene /path/scripts/Apocynaceae_all_uniquenames.txt                                     
 
-# Explanation of Key Commands:
-# - `hybpiper stats`: A HybPiper command to generate assembly statistics for targeted genes.
-# - `-t_aa`: Specifies the reference target sequences in amino acid format.
-# - `gene`: Indicates that the statistics should be calculated for gene sequences.
-# - `/path/scripts/Apocynaceae_all_uniquenames.txt`: Text file containing the list of unique sample names to include in the analysis.
 ```
 
-## Retrieve genes
-This step makes the retrieval of gene sequences assembled by the hybpiper assemble command. Hopefully, you will obtain a good retrieve for the 353 genes and all taxa in your sampling, but this is only sometimes the rule. You will often get fewer genes and fewer taxa, mainly when sampled from herbarium. This is because this script applies a recovery threshold to ensure high-quality data is used for downstream analyses. The output includes individual gene FASTA files and a summary of gene recovery statistics. The provided Bash script performs the following (6retrieve_sequences.bash):
+## HybPiper gene recovery - Script (6retrieve_sequences.bash):
 
 ```
 #!/bin/bash
-#
-#SBATCH--chdir=/path/assembly          # Sets the working directory for the job
-#SBATCH --job-name=recoverygenes       # Sets the name of the job as "recovery genes"
-#SBATCH --partition=long               # Specifies the "long" partition for extended runtime jobs
-#SBATCH --ntasks=1                     # Allocates one task for the job
-#SBATCH --cpus-per-task=8              # Allocates CPU cores for the task
-#SBATCH --mem=24G                      # Allocates memory
-#SBATCH --mail-user=email@kew.org      # Email address for job notifications
-#SBATCH --mail-type=END,FAIL           # Sends notifications when the job ends or fails
+# 
+#SBATCH--chdir=/path/assembly          
+#SBATCH --job-name=recoverygenes       
+#SBATCH --partition=long               
+#SBATCH --ntasks=1                     
+#SBATCH --cpus-per-task=8              
+#SBATCH --mem=24G                     
+#SBATCH --mail-user=email@kew.org      
+#SBATCH --mail-type=END,FAIL           
 
-# --- Retrieve Gene FASTA Files with HybPiper ---
-# This step uses HybPiper to extract assembled gene sequences in FASTA format for downstream analyses.
+# This step uses HybPiper to extract assembled gene sequences in FASTA format for downstream analyses
 
-hybpiper retrieve_sequences dna \                       # Specifies the "dna" retrieval mode to get DNA sequences
-  --targetfile_dna /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.fasta \  # Input file containing target DNA sequences
-  --sample_names /path/scripts/Apocynaceae_all_uniquenames.txt \  # Text file listing all sample names
-  --fasta_dir /path/scripts/Gene_files \               # Output directory for the retrieved gene FASTA files
-  --stats_file /path/assembly/hybpiper_stats.tsv \     # Output file for statistical summary of the gene recovery process
-  --filter_by GenesAt25pct "greater" 0.50              # Filter to include only genes with greater than 50% recovery in at least 25% of samples
+hybpiper retrieve_sequences dna \                       
+  --targetfile_dna /path/scripts/Angiosperms353_targetSequences_organism-gene_format_corrected.fasta \  
+  --sample_names /path/scripts/Apocynaceae_all_uniquenames.txt \  
+  --fasta_dir /path/scripts/Gene_files \               
+  --stats_file /path/assembly/hybpiper_stats.tsv \     
+  --filter_by GenesAt25pct "greater" 0.50              
 
-# Explanation of parameters:
-# - `retrieve_sequences`: A HybPiper command to extract sequences for the specified targets (e.g., DNA, protein).
-# - `--targetfile_dna`: Path to the reference file containing target gene sequences in DNA format.
-# - `--sample_names`: File containing sample names for retrieving sequences.
-# - `--fasta_dir`: The directory where FASTA files are retrieved will be saved. Each gene will have its own FASTA file.
-# - `--stats_file`: Generates a summary file containing recovery statistics for each gene and sample.
-# - `--filter_by GenesAt25pct "greater" 0.50`: Filters genes to include only those with recovery greater than 50% in at least 25% of samples.
 ```
 
-### Convert the `.FNA` files to `.fasta` format
-Before proceeding to alignments and filtering them, you must convert the `.FNA` files to `.fasta` format. Thus, you avoid further troubleshooting! To convert `.FNA` files to `.fasta` format, you can use a simple Bash script (7FNAtoFASTA.bash). `.FNA` files are typically used to store DNA sequences in FASTA format, but if they're not recognised as .fasta files by certain tools, you can rename them to the .fasta extension. The conversion process typically involves just renaming the file extension, assuming the content is already in a valid FASTA format.
+### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools.. Script (7FNAtoFASTA.bash):
 
 ```
 for file in *.FNA; do
@@ -302,24 +289,22 @@ for file in *.FNA; do
 done
 ```
 
-# After the HybPiper: alignment and cleaning
-This step in your phylogenomic analyses is critical and should be carried out carefully. It will affect all the rest of your downstream analyses and inferences.
-
-## Alignment
-This script is designed to perform multiple sequence alignments using MAFFT (specifically, the linsi algorithm; [MAFFT software](https://mafft.cbrc.jp/alignment/software/)) on each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is chosen for its ability to provide an accurate alignment, with settings that adjust the sequence direction and allow for a maximum of 1000 iterations. The provided Bash script performs the following (8mafft.bash):
+# After the HybPiper: alignment and cleaning process
+## (i) Alignment - Script (8mafft.bash):
+This script performs multiple sequence alignments using the MAFFT linsi algorithm ([MAFFT software](https://mafft.cbrc.jp/alignment/software/)). It processes each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is selected for its accuracy in alignment, with settings that adjust the sequence direction and permit a maximum of 1000 iterations. 
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/Gene_files           # Changes the working directory to the folder containing gene files
-#SBATCH --job-name=mafft                   # Assigns the job name as 'mafft' to track the task
-#SBATCH --partition=medium                 # Specifies the job will run in the 'medium' partition of the cluster
-#SBATCH --array=1-353%10                   # Array job configuration: processes 353 tasks, with 10 jobs running concurrently
-#SBATCH --ntasks=1                         # Allocates one task per job (since we are processing one file at a time)
-#SBATCH --cpus-per-task=10                 # Allocates CPU cores for each job to speed up the alignment process
-#SBATCH --mem=7G                           # Allocates memory for each job to handle the sequence alignment
-#SBATCH --mail-user=email@kew.org          # Specifies the email address for notifications about job status
-#SBATCH --mail-type=END,FAIL               # Sends email notifications when the job finishes or fails
+#SBATCH --chdir=/path/Gene_files           
+#SBATCH --job-name=mafft                   
+#SBATCH --partition=medium                 
+#SBATCH --array=1-353%10                   
+#SBATCH --ntasks=1                         
+#SBATCH --cpus-per-task=10                 
+#SBATCH --mem=7G                           
+#SBATCH --mail-user=email@kew.org          
+#SBATCH --mail-type=END,FAIL               
 
 # Print the SLURM array task ID for debugging purposes
 echo $SLURM_ARRAY_TASK_ID
@@ -330,51 +315,36 @@ name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts
 # Print the gene name for debugging purposes
 echo $name
 
-# Perform sequence alignment using MAFFT's linsi algorithm
-# Adjusts direction and sets the maximum number of iterations to 1000
+# Align, adjusts direction and sets the maximum number of iterations to 1000
 linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fasta > /path/mafft/"$name"_alM.fasta
 
 # Output file with aligned sequences will be saved in the '/path/mafft/' directory with the suffix '_alM.fasta'
-```
-
-###  Cleaning the `_R_` (in front of the taxa name)
-To address this step, you'll need to follow the below instructions to identify and remove the undesired `_R_` in front of the names of taxa in the wrong sequence direction after performing the alignment. The provided Python script performs the following (9clean_R_.py):
 
 ```
-import os
 
-def remove_R_from_header(header):
-    return header.replace("_R_", "")
+###  Ensure you verify and exclude `_R_` (preceding the taxa name) due to the reverse complement. Alternatively, use the correct MAFFT parameters to avoid these issues. For guidance on the appropriate commands, you can refer to the MAFFT help section by using the command: `mafft --help`.
 
-def process_fasta_file(file_name):
-    modified_lines = []
-    with open(file_name, 'r') as f:
-        for line in f:
-            if line.startswith(">"):
-                modified_lines.append(remove_R_from_header(line))
-            else:
-                modified_lines.append(line)
-    
-    # Writing modified content back to the file
-    with open(file_name, 'w') as f:
-        for line in modified_lines:
-            f.write(line)
+## Cleaning the Alignment Output
+### Step 1: optrimAl - Script (PASTA_taster.bash):
+This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
 
-def main():
-    # List all files in the current directory
-    files = os.listdir()
-    fasta_files = [f for f in files if f.endswith('.fasta') or f.endswith('.fa')]
-    
-    for file_name in fasta_files:
-        process_fasta_file(file_name)
+Alignments that exceed a data loss cap (default set at 30%) are excluded. This method effectively accounts for missing data in each dataset, avoiding excessive trimming by employing dynamic thresholds rather than a fixed gap cutoff (for example, the parameter "-gt 0.60" in trimAl). This approach reduces the risk of losing informative data in certain datasets.
 
-if __name__ == "__main__":
-    main()
-```
+**Input Requirements:**  
+- The R script `optrimal.R`  
+- A text file listing trimming thresholds (`cutoff_trim.txt`)  
+- Correct paths for the working directory and trimAl  
+- Proper file naming patterns for alignment files  
 
-## Cleaning the alignment output
-### Step 1: optrimAl
-This script is a wrapper for optrimAl, using trimAl 1.2 to generate sequence alignments trimmed at successively stricter thresholds and summarising alignment statistics with AMAS. It identifies an optimal trimming threshold that maximises parsimony-informative characters while limiting data loss to one median absolute deviation above the median data loss. Alignments exceeding a set data loss cap (default 30%) are excluded. This method considers missing data in each dataset, avoiding excessive trimming by using dynamic thresholds instead of a fixed gap cutoff (such as the parameter "-gt 0.60" in trimAl), reducing the risk of losing informativeness in certain datasets. Input requirements include the R script optrimal.R, a text file listing trimming thresholds (cutoff_trim.txt), correct paths for the working directory and trimAl, and appropriate file naming patterns for alignments. Then, place all of them (including PASTA_taster.bash) in the same folder as the alignments files. Outputs include optimally trimmed alignments, data loss summaries, graphs, and AMAS statistics, with temporary directories for threshold-specific results that should be deleted after use. For further details, please refer to the [documentation](https://github.com/keblat/bioinfo-utils/blob/master/docs/advice/scripts/optrimAl.txt). The provided Bash script performs the following (PASTA_taster.bash):
+All files, including `PASTA_taster.bash`, must be placed in the same folder as the alignment files. 
+
+**Outputs Include:**  
+- Optimally trimmed alignments  
+- Data loss summaries  
+- Graphs  
+- AMAS statistics  
+
+Temporary directories for threshold-specific results should be deleted after use. For further details, please refer to the [documentation](https://github.com/keblat/bioinfo-utils/blob/master/docs/advice/scripts/optrimAl.txt). 
 
 ```
 #!/bin/bash
@@ -427,27 +397,35 @@ done < cutoff_trim.txt
 
 xvfb-run Rscript –vanilla optrimal.R 
 ```
-Note: if the final command does not work, run the following command separately: ```Rscript optrimal.R```
 
-### Step 2: CIAlign
-CIAlign is a tool designed to enhance sequence alignment quality by removing highly divergent sequences, ensuring that only sufficiently similar sequences remain in the alignment. It allows users to retain specific sequences, such as outgroups, even if they are divergent. CIAlign generates informative plots before and after divergence removal, providing a visual representation of sequence quality and the effects of the filtering process. The tool produces a cleaned alignment file, improving the reliability of downstream analyses like phylogenetic tree building by reducing the impact of divergent sequences. The provided Bash script performs the following (10.1CIalign.bash):
+Note: if the final command does not work, please run the following command separately: ```Rscript optrimal.R```
 
-* Divergence removal based on a customisable percentage identity threshold (e.g. 85%)
-* Retention of specified sequences (e.g., outgroups or specific taxa of interest) using a predefined list
-* Plot the outputs to help visualise and assess alignment quality before and after processing (**[1] input plot:** create a plot representing the initial alignment data before any divergence removal; **[2] output plot:** the final, filtered alignment showing the effects of divergence removal and how the sequences look after processing; **[3] markup plot:** the plot shows the positions in the alignment where sequences have been removed or retained; **[4] output alignments:** an output file that includes the cleaned alignment)
+### Step 2: CIAlign - Script (10.1CIalign.bash):
+CIAlign is a tool designed to improve the quality of sequence alignments by removing highly divergent sequences. It retains specific sequences, such as outgroups, even if they are divergent, ensuring that only sufficiently similar sequences remain. 
+
+The tool generates informative plots to visually represent sequence quality and the effects of the filtering process before and after divergence removal. The cleaned alignment file produced by CIAlign enhances the reliability of downstream analyses, such as phylogenetic tree building, by minimising the impact of divergent sequences.
+
+**Key Features:**
+- **Divergence removal** based on a customisable percentage identity threshold (e.g., 85%).
+- **Retention of specified sequences** (e.g., outgroups or specific taxa of interest) using a predefined list.
+- **Output plots** to visualise and assess alignment quality:
+  - **Input plot:** Displays the initial alignment data before divergence removal.
+  - **Output plot:** Shows the final, filtered alignment and the effects of divergence removal.
+  - **Markup plot:** Highlights the positions in the alignment where sequences have been removed or retained.
+  - **Output alignments:** Provides a file containing the cleaned alignment.
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/mafft/CIalign        # Set the working directory to where input and output files are located.
-#SBATCH --job-name=CIAlign                 # Name the job "CIAlign".
-#SBATCH --partition=long                   # Use the "long" partition for jobs that need extended runtime.
-#SBATCH --array=1-353%10                   # Create a job array with task IDs from 1 to 353, running up to 10 tasks simultaneously.
-#SBATCH --ntasks=1                         # Allocate one task per array job (CIAlign runs a single task per file).
-#SBATCH --cpus-per-task=10                 # Assign CPU cores to each task for faster processing.
-#SBATCH --mem=3G                           # Allocate memory for each task.
-#SBATCH --mail-user=email@kew.org          # Email address to receive job notifications.
-#SBATCH --mail-type=END,FAIL               # Send email notifications when the job ends or fails.
+#SBATCH --chdir=/path/mafft/CIalign        
+#SBATCH --job-name=CIAlign                 
+#SBATCH --partition=long                   
+#SBATCH --array=1-353%10                   
+#SBATCH --ntasks=1                        
+#SBATCH --cpus-per-task=10                 
+#SBATCH --mem=3G                           
+#SBATCH --mail-user=email@kew.org          
+#SBATCH --mail-type=END,FAIL              
 
 # Print the current task ID (useful for debugging and logging).
 echo $SLURM_ARRAY_TASK_ID
@@ -461,47 +439,48 @@ echo $name
 
 # Run CIAlign with specified options.
 CIAlign \
-  --infile /path/mafft/CIalign/"$name"_alM.fasta \            # Specify the input alignment file for the current gene.
-  --outfile_stem /path/mafft/CIalign/"$name".CIalign.fasta \  # Define the stem for the output files generated by CIAlign.
-  --remove_divergent \                                        # Remove sequences that are too divergent.
-  --remove_divergent_minperc 0.85 \                           # Set the minimum percentage identity threshold for divergence.
-  --retain_str /path/scripts/outgroups.txt \                  # Specify sequences to retain, even if they are divergent.
-  --plot_input --plot_output --plot_markup                    # Generate plots for the input, output, and alignment markups.
+  --infile /path/mafft/CIalign/"$name"_alM.fasta \           
+  --outfile_stem /path/mafft/CIalign/"$name".CIalign.fasta \  
+  --remove_divergent \                                        
+  --remove_divergent_minperc 0.85 \                           
+  --retain_str /path/scripts/outgroups.txt \                 
+  --plot_input --plot_output --plot_markup                    
+
 ```
 
-### Step 3: TAPER
-In this step, we process a set of gene sequence files using TAPER to correct errors in multiple sequence alignments. The provided Bash script performs the following (10.2taper.bash):
+### Step 3: TAPER - Script (10.2taper.bash):
+We use TAPER to process a set of gene sequence files, correcting errors in multiple sequence alignments. 
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/mafft/CIalign            # Sets the working directory to where the input files are located
-#SBATCH --job-name=taper                       # Assigns the job name as "taper"
-#SBATCH --partition=medium                     # Specifies the job will run on the "medium" partition
-#SBATCH --array=1-353%20                       # Creates an array job to process 1 to 353 files, with 20 jobs running in parallel at once
-#SBATCH --ntasks=1                             # Allocates task per job
-#SBATCH --cpus-per-task=20                     # Allocates CPU cores per task to speed up the processing
-#SBATCH --mem=2G                               # Allocates memory for the job
-#SBATCH --mail-user=email@kew.org              # Specifies the email to receive notifications about job status
-#SBATCH --mail-type=END,FAIL                   # Sends email notifications when the job finishes or fails
+#SBATCH --chdir=/path/mafft/CIalign            
+#SBATCH --job-name=taper                       
+#SBATCH --partition=medium                    
+#SBATCH --array=1-353%20                       
+#SBATCH --ntasks=1                             
+#SBATCH --cpus-per-task=20                     
+#SBATCH --mem=2G                               
+#SBATCH --mail-user=email@kew.org              
+#SBATCH --mail-type=END,FAIL                   
 
-echo $SLURM_ARRAY_TASK_ID                      # Outputs the job array task ID to track which file is being processed
+echo $SLURM_ARRAY_TASK_ID                      
 
 # Extracts the gene name from the file Gene_names.txt corresponding to the current task ID
 name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
 
-echo $name                                    # Outputs the name of the gene being processed
+echo $name                                    
 
 # Path to the Julia script for TAPER (a tool for error correction in sequence alignments)
 JULIA_EXEC=/path/apps/TAPER/correction_multi.jl
 
 # Runs the TAPER tool on the cleaned CIAlign fasta file using Julia
-# The command applies multiple corrections and outputs the corrected sequence to a new fasta file
 /path/apps/conda/bin/julia $JULIA_EXEC -m N -a N "$name".CIalign.fasta_cleaned.fasta > "$name"_taper_r_cT.fasta
+
 ```
 
-### Step 4: optrimAl (repeat the Step 1)
-In the final step, you should repeat Step 1 before proceeding with the downstream analyses. To do this, make a copy of the TAPER output files in a new folder and run `PASTA_taster.bash` again. Note that you can follow the commands below:
+### Step 4: Repeat Step 1
+Before proceeding with the downstream analyses, repeat Step 1. To do this, create a copy of the TAPER output files in a new folder and run `PASTA_taster.bash` again. Follow the commands provided below:
 
 ```
 mkdir optrimal_last
@@ -510,62 +489,75 @@ cp *_taper_r_cT.fasta optrimal_last/
 
 **Run Step 1 again within the folder `optrimal_last/`**
 
-# Building the phylogenetic tree: gene and species trees
-Here, we estimate the gene trees by selecting an appropriate nucleotide substitution model using IQtree. Once the model is selected, the output from IQtree can be edited for use in RAxML-NG (in this case, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which includes extracting and adjusting the best-fit model from IQtree log files. Gene tree estimation is then performed using maximum likelihood methods in RAxML-NG adaptive, with options to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and implement machine learning techniques for processing large datasets. IQtree can also be used for gene and species tree estimation; in this case, I used it for comparison purposes. The output of all these steps comprises gene trees that are subsequently used for species tree estimation in [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I used the wASTRAL-h method for species tree estimation, introducing a family of new weighting schemes for quartet-based analyses. These include weighting quartets by terminal branch length (wASTRAL-bl), internal branch support (wASTRAL-s), or a combination of both (wASTRAL-h). Among these, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach improved accuracy and provided insights into subtle patterns in the data, paving the way for further advancements in species tree estimation methods. For more information, see here [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
+# Building the Phylogenetic Tree: Gene and Species Trees
 
-## IQTree 
-See here http://www.iqtree.org/doc/
-### Estimate model of nucleotide substitution
-In this example, the script automates the phylogenetic analysis of gene alignments using IQ-TREE2. Here, it processes 50 genes in parallel through an array job, with up to 10 tasks running simultaneously. Each gene identifies the input alignment file, selects the best-fit nucleotide substitution model using ModelFinder (based on AICc), and constructs a maximum-likelihood tree with 1000 ultrafast bootstrap replicates for branch support. It optimises resource usage by automatically determining the appropriate number of threads and overwriting existing outputs if necessary (you can delete them if you prefer not to overwrite them). Once the analysis is complete, all results are copied to a folder "IQtree" for downstream analyses. The provided Bash script performs the following (11IQtree.bash):
+To estimate gene trees, we begin by selecting an appropriate nucleotide substitution model using IQtree. After selecting the model, the output from IQtree can be modified for use in RAxML-NG (specifically, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which allows for the extraction and adjustment of the best-fit model from IQtree log files. Gene tree estimation is then conducted using maximum likelihood methods in adaptive RAxML-NG, with the option to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and to implement machine learning techniques for handling large datasets.
+
+IQtree is also applicable for estimating both gene and species trees; I employed it for comparative analysis. The culmination of these steps produces gene trees that are subsequently utilised for species tree estimation via [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I applied the wASTRAL-h method for species tree estimation, introducing a novel family of weighting schemes for quartet-based analyses. These weighting schemes include:
+- Weighting quartets by terminal branch length (wASTRAL-bl)
+- Weighting by internal branch support (wASTRAL-s)
+- A combination of both (wASTRAL-h)
+
+Among these methods, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only enhanced accuracy but also revealed subtle patterns within the data, paving the way for further advancements in species tree estimation methods. For additional information, see [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
+
+## IQTree http://www.iqtree.org/doc/ - Script (11IQtree.bash)
+
+### Estimate Model of Nucleotide Substitution
+This script automates the phylogenetic analysis of gene alignments using IQ-TREE2. It processes 50 genes in parallel through an array job, allowing up to 10 tasks to run simultaneously. For each gene, the script identifies the input alignment file, selects the best-fit nucleotide substitution model using ModelFinder (based on AICc), and constructs a maximum-likelihood tree with 1000 ultrafast bootstrap replicates to support the branches.
+
+The script optimises resource usage by determining the appropriate number of threads automatically. It can overwrite existing outputs, although users may choose to delete them if they prefer not to overwrite. Once the analysis is complete, all results are copied to a folder named "IQtree" for downstream analyses.
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/IQtree             # Set the working directory to the specified path
-#SBATCH --job-name=iqtree                # Assign a job name for the SLURM job scheduler
-#SBATCH --partition=medium               # Specify the partition/queue to run the job
-#SBATCH --array=1-50%10                  # Define an array job with 50 tasks, running a maximum of 10 simultaneously
-#SBATCH --cpus-per-task=10               # Allocate CPUs per task for parallel processing
-#SBATCH --mem=3G                         # Assign memory per task
-#SBATCH --mail-user=email@kew.org        # Email address to notify upon job completion or failure
-#SBATCH --mail-type=END,FAIL             # Email notifications will be sent when the job ends or fails
+#SBATCH --chdir=/path/IQtree            
+#SBATCH --job-name=iqtree                
+#SBATCH --partition=medium               
+#SBATCH --array=1-50%10                  
+#SBATCH --cpus-per-task=10               
+#SBATCH --mem=3G                         
+#SBATCH --mail-user=email@kew.org       
+#SBATCH --mail-type=END,FAIL             
 
-echo $SLURM_ARRAY_TASK_ID                # Print the current array task ID to the output log
+echo $SLURM_ARRAY_TASK_ID                
 
 # Extract the gene name corresponding to the current array task ID from a list
 name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
 
-echo $name                               # Print the gene name to the output log
+echo $name                               
 
 # Run IQ-TREE with the following options:
 iqtree2 \
-  -s "$name"_taper_r_cT.fasta.aln        # Input alignment file for the current gene
-  -m MFP                                 # Perform model selection using ModelFinder Plus
-  -AICc                                  # Use the corrected Akaike Information Criterion (AICc) for model selection
-  --prefix "$name"                       # Set the prefix for output files
-  -B 1000                                # Perform 1000 ultrafast bootstrap replicates for tree support values
-  -T AUTO                                # Automatically determine the number of threads to use
-  -redo                                  # Overwrite existing output files if they exist
+  -s "$name"_taper_r_cT.fasta.aln        
+  -m MFP                                 
+  -AICc                                  
+  --prefix "$name"                      
+  -B 1000                               
+  -T AUTO                                
+  -redo                                  
 
 # Copy all generated results to the desired directory
-parallel 'cp -r {} /path/IQtree/' ::: *   # Copy all folders back to the specified directory
-parallel 'cp {} /path/IQtree/' ::: *      # Copy all files back to the specified directory
+parallel 'cp -r {} /path/IQtree/' ::: *   
+#parallel 'cp {} /path/IQtree/' ::: *      
+
 ```
 
-## Extracting and formatting models from IQtree log files
-### Step 1: extracting
-In the directory containing the IQ-TREE output files, execute the following commands to extract the best-fit models for all alignments:
+## Extracting and Formatting Models from IQ-TREE Log Files
+
+### Step 1: Extracting
+To extract the best-fit models for all alignments, navigate to the directory containing the IQ-TREE output files and execute the following commands:
 
 ```
 ls *.log > file_names.txt
 while read f; do grep "Best-fit model" $f; done < file_names.txt >> models.txt
 paste -d "\t" file_names.txt models.txt > All_models.txt
 rm file_names.txt models.txt
-```
-Note: this creates a file, All_models.txt, containing the log file names and corresponding best-fit models.
 
-### Step 2: format the model List
-To retain only the alignment file names and their best-fit models, run the command below:
+```
+This generates a file named All_models.txt, which includes the log file names along with their corresponding best-fit models.
+
+### Step 2: Format the Model List
+To retain only the alignment file names along with their best-fit models, execute the command below:
 
 ```
 sed -e 's/.fasta.log//g' \
@@ -573,17 +565,19 @@ sed -e 's/.fasta.log//g' \
     -e 's/ chosen according to AICc//g' All_models.txt > All_models_2.txt
 ```
 
-### Step 3: review model names
-Extract and sort the models to check for any inconsistencies with RAxML-NG naming conventions:
+### Step 3: Review Model Names
+Extract and sort the models to identify any inconsistencies with the RAxML-NG naming conventions.
 
 ```
 cut -f2 All_models_2.txt > All_models_2_models.txt
 sort -u All_models_2_models.txt > All_models_2_models_su.txt
-```
-Open the All_models_2_models_su.txt file in Excel to review the models manually. Identify any model names that need to be adjusted for compatibility with RAxML-NG.
 
-### Step 4: edit model names for compatibility
-Create a command to replace incompatible model names. For example:
+```
+To review the models manually, open the All_models_2_models_su.txt file in Excel. Identify any model names that require adjustment for compatibility with RAxML-NG.
+
+### Step 4: Edit Model Names for Compatibility
+
+Create a command to replace any incompatible model names. For instance:
 
 ```
 sed -e 's/K2P+/K80+/g' \
@@ -591,41 +585,45 @@ sed -e 's/K2P+/K80+/g' \
     -e 's/TIM2+/TIM2uf+/g' \
     -e 's/TIM3+/TIM3uf+/g' \
     -e 's/TN+/TN93+/g' All_models_2.txt > All_models_3.txt
-```
-If additional models require manual adjustments according to RAxML-NG, edit the All_models_3.txt file directly. Save the final formatted file as All_models_4.txt.
 
-### Step 5: generate separate lists for models and gene names
-Finally, split the formatted list into two separate files for use in RAxML-NG:
+```
+If additional models need manual adjustments in RAxML-NG, edit the All_models_3.txt file directly and save it as All_models_4.txt.
+
+### Step 5: Generate separate lists
+Split the formatted list into two files: one for models and one for gene names, for use in RAxML-NG.
 
 ```
 cut -f2 All_models_3.txt > All_models_4_models.txt
 cut -f1 All_models_3.txt > All_models_4_names.txt
+
 ```
-These files will map gene names to their respective models, enabling their use in downstream phylogenetic analyses. Now, we can copy these final files to the folder containing the alignments for the RAxML-NG adaptive analyses. Please, run:
+These files will map gene names to their respective models for use in downstream phylogenetic analyses. Next, copy these final files into the folder containing the alignments for the RAxML-NG adaptive analyses. Please run the following command:
 
 ```
 cp All_models_4_models.txt raxml/
 cp All_models_4_names.txt raxml/
+
 ```
-Now, you'll be able to follow the next steps.
+## RAxML-NG Adaptive - Script (12RAxML-NG-adaptive.bash):
 
-## RAxML-NG adaptive
-I chose RAxML-NG adaptive for phylogenetic inference as it provides a notable improvement over the standard non-adaptive version. Phylogenetic analyses using maximum likelihood rely on heuristic tree searches across vast search spaces. These searches can produce multiple, topologically distinct trees with large differences in log-likelihood scores, depending on the dataset. The adaptive version of RAxML-NG addresses this by adjusting the search strategy based on the predicted difficulty of the dataset, a concept introduced by [Haag et al. 2022](https://doi.org/10.1093/molbev/msac254). For easy datasets, the non-adaptive version quickly converges, but the adaptive version can terminate the search earlier, saving time without compromising accuracy. For difficult datasets, the adaptive strategy avoids over-analysis and instead quickly identifies one of the multiple equally likely topologies, further reducing time. For intermediate datasets, where more extensive searches are needed, the adaptive approach adjusts the depth of the search only when necessary, ensuring efficiency.
+I chose RAxML-NG adaptive for phylogenetic inference due to its significant advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
 
-For more information on RAxML-NG adaptive, visit the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). The provided Bash script performs the following (12RAxML-NG-adaptive.bash):
+The adaptive version of RAxML-NG improves this process by adjusting the search strategy based on the dataset's predicted difficulty, as introduced by [Haag et al. 2022](https://doi.org/10.1093/molbev/msac254). For straightforward datasets, the non-adaptive version converges quickly, while the adaptive version can terminate earlier, saving time without sacrificing accuracy. In contrast, for challenging datasets, the adaptive strategy efficiently identifies one of the multiple equally likely topologies, thus reducing analysis time. For datasets of intermediate difficulty, the adaptive approach flexibly adjusts the search depth only when necessary, ensuring an efficient balance between thoroughness and speed.
+
+For more information on RAxML-NG adaptive, visit the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). 
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/raxml               # Change working directory to /path/raxml
-#SBATCH --job-name=RAxMLadaptive          # Set job name to "RAxMLadaptive"
-#SBATCH --partition=long                  # Use the 'long' partition for longer jobs
-#SBATCH --array=1-183                     # Job array from 1 to 183 (one job per gene)
-#SBATCH --ntasks=4                        # Assign tasks per job
-#SBATCH --cpus-per-task=4                 # Allocate CPUs per task for parallel processing
-#SBATCH --mem=2G                          # Allocate memory per job
-#SBATCH --mail-user=email@kew.org         # Send notifications to this email
-#SBATCH --mail-type=END,FAIL              # Send notifications when job ends or fails
+#SBATCH --chdir=/path/raxml               
+#SBATCH --job-name=RAxMLadaptive          
+#SBATCH --partition=long                  
+#SBATCH --array=1-183                     
+#SBATCH --ntasks=4                        
+#SBATCH --cpus-per-task=4                 
+#SBATCH --mem=2G                          
+#SBATCH --mail-user=email@kew.org         
+#SBATCH --mail-type=END,FAIL              
 
 
 # Print the task ID for tracking purposes
@@ -642,42 +640,30 @@ echo "Using model: $model"
 # Path to RAxML adaptive binary
 RAxMLadaptive_EXEC=/path/apps/raxml-ng/bin/raxml-ng-adaptive
 
-# Ensure both variables are not empty before running RAxML-NG
-if [[ -z "$name" || -z "$model" ]]; then
-    echo "Error: Gene name or model is empty. Please check the input files."
-    exit 1
-fi
-
-# Ensure the input file exists
-msa_file="${name}_taper_r_cT.fasta"
-if [[ ! -f "$msa_file" ]]; then
-    echo "Error: Alignment file not found: $msa_file"
-    exit 1
-fi
-
 # Run RAxML-NG adaptive with the selected gene and model
 $RAxMLadaptive_EXEC \
- --adaptive \                          # Use adaptive sampling for model selection
- --msa "$msa_file" \                   # Specify the MSA file
- --model "$model" \                    # Specify the substitution model
- --prefix "$name"                      # Set output file prefix based on gene name
+ --adaptive \                          
+ --msa "$msa_file" \                   
+ --model "$model" \                    
+ --prefix "$name"                      
+
 ```
 
 ## EBG: Educated Bootstrap Guesser
-Here, we use the EBG tool to predict the nonparametric Felsenstein bootstrap support for phylogenies inferred using RAxML-NG. If you would like more information on EBG, please refer to the documentation [here](https://github.com/wiegertj/EBG/wiki). The following Bash script (13EBG_bootstrap.bash) performs the tasks outlined below:
+The EBG tool predicts nonparametric Felsenstein bootstrap support for phylogenies from RAxML-NG. For more information on EBG, see the documentation [here](https://github.com/wiegertj/EBG/wiki). The following Bash script (13EBG_bootstrap.bash) executes the outlined tasks:
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/raxml/BS       # Change directory to the specified path where the bootstrap results will be stored
-#SBATCH --job-name=EBG               # Set the job name to 'EBG'
-#SBATCH --partition=himem            # Use the 'himem' partition for high-memory tasks
-#SBATCH --array=1-183                # Run as an array job, with 183 tasks
-#SBATCH --ntasks=2                   # Request tasks
-#SBATCH --cpus-per-task=2            # Allocate CPUs per task
-#SBATCH --mem=4G                     # Allocate memory per task
-#SBATCH --mail-user=email@kew.org    # Specify the email address to send notifications
-#SBATCH --mail-type=END,FAIL         # Send notifications when the job ends or fails
+#SBATCH --chdir=/path/raxml/BS         
+#SBATCH --job-name=EBG                
+#SBATCH --partition=himem            
+#SBATCH --array=1-183                
+#SBATCH --ntasks=2                   
+#SBATCH --cpus-per-task=2            
+#SBATCH --mem=4G                     
+#SBATCH --mail-user=email@kew.org    
+#SBATCH --mail-type=END,FAIL         
 
 # Output the task ID for reference
 echo $SLURM_ARRAY_TASK_ID
@@ -691,23 +677,27 @@ model=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/
 echo $model
 
 # Set the path to the EBG tool and RAxML-NG binary
-EBG_EXEC=/path/apps/conda/bin/ebg           # Path to the EBG executable
-raxmlng_EXEC=/path/apps/raxml-ng-dev/bin/raxml-ng   # Path to the RAxML-NG executable
+EBG_EXEC=/path/apps/conda/bin/ebg           
+raxmlng_EXEC=/path/apps/raxml-ng-dev/bin/raxml-ng  
 
 # Run the EBG tool for bootstrap analysis, providing input files and output locations
-$EBG_EXEC -msa /path/raxml/"$name"_taper_r_cT.fasta \        # Input multiple sequence alignment (MSA) file
-          -tree /path/raxml/raxml_"$name".raxml.bestTree \   # Input tree file with the best tree from RAxML
-          -model /path/raxml/raxml_"$name".raxml.bestModel \ # Input the best model file for RAxML
-          -t b \                                             # Bootstrap type (nonparametric Felsenstein bootstrap)
-          -o /path/raxml/BS/"$name"_ebg \                    # Output directory for bootstrap results
-          -redo \                                            # Option to overwrite existing output
-          -raxmlng $raxmlng_EXEC                             # Specify the path to the RAxML-NG executable
+$EBG_EXEC -msa /path/raxml/"$name"_taper_r_cT.fasta \       
+          -tree /path/raxml/raxml_"$name".raxml.bestTree \   
+          -model /path/raxml/raxml_"$name".raxml.bestModel \ 
+          -t b \                                           
+          -o /path/raxml/BS/"$name"_ebg \                    
+          -redo \                                           
+          -raxmlng $raxmlng_EXEC                           
+
 ```
-## Extracting difficult-to-analyse genes from RAxML log files
-Hard-to-analyse genes are defined by RAxML-NG Adaptive as those lacking sufficient phylogenetic signal based on several phylogenetic properties, as quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I chose to construct the species tree, both including and excluding these genes, to compare how they influence phylogenetic relationships. The following Bash script (14hard-to-analyse-genes-extraction.bash) performs the tasks outlined below:
+
+## Extracting Difficult-to-Analyse Genes from RAxML Log Files - Script (14hard-to-analyse-genes-extraction.bash):
+
+Hard-to-analyse genes, as defined by RAxML-NG Adaptive, are those that lack sufficient phylogenetic signal based on various phylogenetic properties, quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I constructed the species tree both with and without these genes to assess their impact on phylogenetic relationships. 
 
 ```
 #!/bin/bash
+#
 # We retained hard-to-analyze genes, using 'analyze' with a 'z' to match the spelling in the RAxML output log file
 # List the files and save the names to hard-to-analyze.txt
 ls raxml_*.raxml.log > hard-to-analyze.txt
@@ -717,15 +707,11 @@ ls raxml_*.raxml.log > hard-to-analyze.txt
 
 # For each file listed in hard-to-analyze.txt
 while read f; do
-    # Check if the file contains "hard-to-analyze"
     if grep -q "hard-to-analyze" "$f"; then
-        # Extract the "hard-to-analyze" line(s)
         hard_to_analyze_line=$(grep "hard-to-analyze" "$f")
-        
-        # Extract "Reading alignment from file" line if it exists
         alignment_line=$(grep "Reading alignment from file: .*\.fasta" "$f" | head -n 1)
         
-        # Combine both lines into a single line with a tab delimiter
+        # Combine both lines into a single line
         echo -e "${hard_to_analyze_line}\t${alignment_line}" >> genes.txt
     else
         # Add an empty line if "hard-to-analyze" is not found
@@ -733,14 +719,15 @@ while read f; do
     fi
 done < hard-to-analyze.txt
 
-# Combine the file names with the output in genes.txt using a tab delimiter
+# Combine the file names with the output in genes.txt
 paste -d "\t" hard-to-analyze.txt genes.txt > All_genes.txt
 
 # Remove the intermediate files
 rm hard-to-analyze.txt genes.txt
+
 ```
 
-Finally, you can use this list to exclude hard-to-analyse genes. It is better to create a new directory called `no-hard-to-analyse-genes` and copy all genes not targeted as hard-to-analyse or exclude all those. For example, from `raxml/`:
+To exclude hard-to-analyse genes, create a new directory named `no-hard-to-analyse-genes`. Copy all genes that are not classified as hard-to-analyse into this directory. For instance, you can do this within the `raxml/` directory.
 
 ```
 mkdir no-hard-to-analyse-genes
@@ -749,114 +736,75 @@ cp *_ebg_median_support_prediction.newick no-hard-to-analyse-genes/
 cd ..
 cd no-hard-to-analyse-genes/
 ```
-Then, use `rm` to remove all genes specified in the file "All_genes.txt"
+
+To remove all genes specified in the file "All_genes.txt", use the command `rm`.
+
 ```
 rm 4471_ebg_median_support_prediction.newick
-```
-In this case, this gene was targeted in the `All_genes.txt`
 
-## Species tree using weighted ASTRAL
-We implemented wASTRAL to estimate the species tree, employing the `-h` version to mitigate the influence of quartets with low support and long terminal branches. The following Bash script (15wastral_full.bash) performs the tasks outlined below:
+```
+In this case, the gene was targeted in the `All_genes.txt` file.
+
+### Species Tree Using Weighted ASTRAL
+We utilised wASTRAL to estimate the species tree, employing the `-h` version to reduce the influence of quartets with low support and long terminal branches. The following Bash script (15wastral_full.bash) executes the tasks outlined below:
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/raxml/BS             # Set the working directory for the job
-#SBATCH --job-name=wastral                 # Name of the job ("wastral")
-#SBATCH --partition=long                   # Specify the SLURM partition (queue) to use ("long")
-#SBATCH --ntasks=1                         # Number of tasks (1 in this case; suitable for a single-threaded job)
-#SBATCH --cpus-per-task=2                  # Number of CPU cores allocated to the task (2 cores)
-#SBATCH --mem=8G                           # Memory allocation for the job (8 GB)
-#SBATCH --mail-user=email@kew.org          # Email address to notify about job status
-#SBATCH --mail-type=END,FAIL               # Send email notifications when the job ends or fails
+#SBATCH --chdir=/path/raxml/BS             
+#SBATCH --job-name=wastral                 
+#SBATCH --partition=long                   
+#SBATCH --ntasks=1                         
+#SBATCH --cpus-per-task=2                  
+#SBATCH --mem=8G                           
+#SBATCH --mail-user=email@kew.org          
+#SBATCH --mail-type=END,FAIL             
 
 WASTRAL_EXEC=/path/apps/ASTER-MacOS/bin/wastral
-# Defines the path to the WASTRAL executable as a variable for convenience.
 
-$WASTRAL_EXEC --mode 1 -R --support 3 -o /path/raxml/BS/NTraxml_allebg_wastral.full.tre -i /path/raxml/BS/gene-trees_RAxML_allebg.trees 2> NTraxml.allebg_wastral.log
-# Executes WASTRAL with the following options:
-# --mode 1: Specifies the execution mode (e.g., species tree reconstruction).
-# -R: Requests rooted output.
-# --support 3: Configures support threshold for the species tree.
-# -o /path/raxml/BS/NTraxml_allebg_wastral.full.tre: Specifies the output file for the species tree.
-# -i /path/raxml/BS/gene-trees_RAxML_allebg.trees: Inputs the gene trees for analysis.
-# 2> NTraxml.allebg_wastral.log: Redirects standard error output to the file "NTraxml.allebg_wastral.log" for logging purposes.
+$WASTRAL_EXEC --mode 1 -R --support 3 -o /path/raxml/BS/NTraxml_allebg_wastral.full.tre /
+-i /path/raxml/BS/gene-trees_RAxML_allebg.trees 2> NTraxml.allebg_wastral.log
+
 ```
-
-We also run the wASTRAL to obtain a species tree without annotations for further tanglegram plots, for example. The following Bash script (15wastral_s0.bash) performs the tasks outlined below:
 
 ```
 #!/bin/bash
 #
-#SBATCH --chdir=/path/raxml/BS       # Set the working directory for the job.
-#SBATCH --job-name=wastral           # Assign a descriptive job name.
-#SBATCH --partition=long             # Use the "long" partition for extended runtime jobs.
-#SBATCH --ntasks=1                   # Request a single task for execution.
-#SBATCH --cpus-per-task=4            # Allocate CPU cores for this task.
-#SBATCH --mem=24G                    # Request memory for the job.
-#SBATCH --mail-user=email@kew.org    # Specify the email address for job notifications.
-#SBATCH --mail-type=END,FAIL         # Send email alerts when the job ends or fails.
+#SBATCH --chdir=/path/raxml/BS       
+#SBATCH --job-name=wastral           
+#SBATCH --partition=long             
+#SBATCH --ntasks=1                   
+#SBATCH --cpus-per-task=4            
+#SBATCH --mem=24G                    
+#SBATCH --mail-user=email@kew.org   
+#SBATCH --mail-type=END,FAIL         
 
 # Path to the wASTRAL executable
 WASTRAL_EXEC=/path/apps/ASTER-MacOS/bin/wastral
 
 # Run wASTRAL
 $WASTRAL_EXEC \
- -o /path/raxml/BS/raxml_allebg_wastral.s0.full.tre \   # Output species tree file.
- -i /path/raxml/BS/gene-trees_RAxML_allebg.trees \      # Input gene trees for species tree estimation.
- 2> raxml.allebg_wastral.s0.log                         # Redirect error log to a file.
+ -o /path/raxml/BS/raxml_allebg_wastral.s0.full.tre \   
+ -i /path/raxml/BS/gene-trees_RAxML_allebg.trees \      
+ 2> raxml.allebg_wastral.s0.log                         
  
 ```
 
-## Species tree using ExaBayes
-We implemented ExaBayes to estimate the species tree, employing Bayesian phylogenetic analyses. Please have a look at this website: https://cme.h-its.org/exelixis/web/software/exabayes/manual/index.html. It uses a Markov chain Monte Carlo sampling approach to determine the posterior probability of a species tree based on a concatenated matrix and various evolutionary model parameters, such as branch lengths and substitution rates. The following Bash script (16Exabayes_allcleanEBGgenes.bash) performs the tasks outlined below:
-
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/ExaBayes_files  # Change to the directory containing ExaBayes input files
-#SBATCH --job-name=ExaBayesConcat  # Set the job name to 'ExaBayesConcat'
-#SBATCH --partition=himem          # Use the 'himem' partition for high-memory tasks
-#SBATCH --array=1                  # Run as a single task (job array with only one task)
-#SBATCH --ntasks=2                 # Request 2 tasks
-#SBATCH --cpus-per-task=8          # Allocate CPUs per task
-#SBATCH --mem=64G                  # Allocate memory for the job
-#SBATCH --mail-user=your@email.org  # Specify the email address for notifications
-#SBATCH --mail-type=END,FAIL        # Send notifications when the job ends or fails
-
-# Set the path to the ExaBayes executable
-ExaBayes_EXEC=/path/apps/conda/bin/yggdrasil  # Path to ExaBayes binary
-
-# Run ExaBayes with the specified parameters
-$ExaBayes_EXEC -f Concatenated_Alignment.phy \   # Input concatenated alignment file in PHYLIP format
-             -m DNA \                            # Specify DNA as the molecular data type
-             -q Data_Partitions.phy \            # Provide a partition scheme file
-             -n out \                            # Set output file prefix to 'out'
-             -s 400000 \                         # Define the number of MCMC generations
-             -c config_F.nex \                   # Use a configuration file for ExaBayes settings
-             -M 0                                # Specify the memory mode (0 fastest but more memory consumption)
-```
-Alternatively, you can run ExaBayes on CIPRES: https://www.phylo.org/
-
-## Rooting the species tree
-In this study, we used 14 species as outgroups. To achieve this, we employed the package phyx: https://github.com/FePhyFoFum/phyx.
-Additional information about the current programmes and usage within phyx is available here: https://github.com/FePhyFoFum/phyx/wiki/Program-list.
-Please find below the command used to date the Apocynaceae species tree.
+## Rooting the Species Tree
+In this study, we utilised 14 species as outgroups to root the species tree. We employed the phyx package for this purpose. For more information on the current programmes and their usage within phyx, please visit: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Below is the command used to date the Apocynaceae species tree.
 
 ```
 /opt/homebrew/bin/pxrr -t Apocynaceae_final_RAxML_allcleanebg.tre -g Utania_racemosa_PAFTOL005230,Chironia_baccifera_PAFTOL005228,Gelsemium_elegans_SRR12009649,Psychotria_borbonica_PAFTOL021587,Schizocolea_linderi_PAFTOL005887,Plocama_calabrica_PAFTOL021615,Ophiorrhiza_winkleri_PAFTOL005263,Luculia_pinceana_PAFTOL005309,Didymosalpinx_norae_PAFTOL021419,Antonia_ovata_PAFTOL005873,Strychnos_splendens_PAFTOL005235,Neuburgia_corynocarpa_PAFTOL007837,Spigelia_pulchella_PAFTOL005874,Geniostoma_borbonicum_PAFTOL006558 > SpeciesTree_PxrrRooted_Apocynaceae_final_RAxML_allcleanebg.tre
 
 ```
 
-## Author
-Cassia Bitencourt
+## Author  
+Cássia Bitencourt  
+Kew Research Fellow, Priority 2 - Trait, Diversity and Function  
+Royal Botanic Gardens, Kew  
 
-Kew Research Fellow, Priority 2 - Trait, Diversity and Function
+Feel free to get in touch: c.bitencourt@kew.org  
 
-Royal Botanic Gardens, Kew 
+Citation: xxxxx  
 
-Feel free to get in touch: c.bitencourt@kew.org
-
-Citation: xxxxx
-
-I greatly appreciate the help and tips Sidonie Bellot, Mohammad Vatanparast, Oscar Perez Escobar, and Rowan Schley provided while debugging this workflow. Thank you, my friends!
+I would like to express my gratitude to Sidonie Bellot, Mohammad Vatanparast, Oscar Perez Escobar, and Rowan Schley for their kind assistance in debugging this workflow. Thank you, my friends!
