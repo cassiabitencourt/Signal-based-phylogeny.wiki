@@ -136,7 +136,7 @@ sort Apocynaceae_all_files.txt | uniq > Apocynaceae_all_uniquenames.txt
 This final file is essential for the subsequent steps.
 
 
-## Using HybPiper
+# Using HybPiper
 
 To proceed, you will need to utilise HybPiper. For comprehensive information on installation and usage, please refer to the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource offers detailed guidance on setting up the software, running analyses, and interpreting results.
 
