@@ -3,50 +3,10 @@ The methods described below were employed for the Apocynaceae paper (link to the
 
 We recommend running each job as a test initially—using five files, for example. Once the job completes, you will receive an email detailing the memory you requested versus what was actually used. This information will help you adjust your Slurm settings accordingly. Keep in mind that memory usage can vary between files, so it is wise to extrapolate slightly, but only by a small margin. Adhering to this practice will be appreciated by the HPC community!
 
-## Raw data manipulation - Script (0rename_fastq.py):  
-The first step ensures consistent file naming based on mappings provided in an Excel file.   
+## Raw data manipulation
   
-* Reads the Excel file (Table_Apocynaceae_names.xlsx) containing the columns old_names and new_names.  
-* Renames files in the specified folder (e.g., Apocynaceae_allraw_2024) to match the new naming conventions.  
+Ensure your raw data is correctly formatted as follows: e.g. **Stachytarpheta_ajugaefolia_CB343_R1.fastq.gz**.   
   
-### Input  
-* An Excel file with old_names and new_names columns.  
-* A folder containing R1 and R2 files to be renamed.  
-  
-### Output  
-* Files renamed according to the Excel names.
-
-```
-import os
-import pandas as pd
-
-# Paths
-folder_path = "/path/Apocynaceae_allraw_2024"
-excel_path = "/path/Apocynaceae_allraw_2024/Table_Apocynaceae_names.xlsx"
-
-# Read the Excel file
-df = pd.read_excel(excel_path)
-
-# Ensure the columns exist
-if "old_names" not in df.columns or "new_names" not in df.columns:
-    raise ValueError("Excel file must contain 'old_names' and 'new_names' columns.")
-
-# Create a dictionary for renaming files
-rename_dict = dict(zip(df['old_names'], df['new_names']))
-
-# Rename files in the specified folder
-for old_name, new_name in rename_dict.items():
-    old_file_path = os.path.join(folder_path, old_name)
-    new_file_path = os.path.join(folder_path, new_name)
-
-    # Check if the old file exists before renaming
-    if os.path.exists(old_file_path):
-        os.rename(old_file_path, new_file_path)
-        print(f"Renamed: {old_name} -> {new_name}")
-    else:
-        print(f"File not found: {old_name}")
-```
-
 ## Checking the Number of Reads in Raw Data - Script (0Count_raw_reads.bash):
 Before conducting downstream analyses, it is crucial to evaluate the number of reads in your raw data to avoid the inclusion of rogue taxa. This assessment helps you identify which files meet your threshold for further processing. Retain files with more than 50,000 reads for downstream quality checks. However, if your tests indicate reliability, you may include files with at least 40,000 reads after constructing a dirty tree that includes all data.
 
@@ -170,6 +130,7 @@ To remove duplicate lines (names) from a text file in Linux, you can use the `so
 
 ```
 sort Apocynaceae_all_files.txt | uniq > Apocynaceae_all_uniquenames.txt
+
 ```
 
 This final file is essential for the subsequent steps.
@@ -330,6 +291,7 @@ linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fas
 
 ###  Ensure you verify and exclude `_R_` (preceding the taxa name) due to the reverse complement. Alternatively, use the correct MAFFT parameters to avoid these issues. For guidance on the appropriate commands, you can refer to the MAFFT help section by using the command: `mafft --help`.
 
+
 ## (ii) Cleaning the Alignment Output
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
 This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
@@ -406,6 +368,7 @@ xvfb-run Rscript –vanilla optrimal.R
 
 Note: if the final command does not work, please run the following command separately: ```Rscript optrimal.R```
 
+
 ### Step 2: CIAlign - Script (8CIalign.bash):
 
 CIAlign is a tool designed to improve the quality of sequence alignments by removing highly divergent sequences. It retains specific sequences, such as outgroups, even if they are divergent, ensuring that only sufficiently similar sequences remain. 
@@ -420,6 +383,7 @@ The tool generates informative plots to visually represent sequence quality and 
   - **Output plot:** Shows the final, filtered alignment and the effects of divergence removal.
   - **Markup plot:** Highlights the positions in the alignment where sequences have been removed or retained.
   - **Output alignments:** Provides a file containing the cleaned alignment.
+
 
 ```
 #!/bin/bash
@@ -456,6 +420,7 @@ CIAlign \
 ```
 
 ### Step 3: TAPER - Script (9taper.bash):
+
 We use TAPER to process a set of gene sequence files, correcting errors in multiple sequence alignments. 
 
 ```
@@ -492,6 +457,7 @@ Before proceeding with the downstream analyses, repeat Step 1. To do this, creat
 ```
 mkdir optrimal_last
 cp *_taper_r_cT.fasta optrimal_last/
+
 ```
 
 **Run Step 1 again within the folder `optrimal_last/`**
@@ -581,6 +547,7 @@ cut -f2 All_models_2.txt > All_models_2_models.txt
 sort -u All_models_2_models.txt > All_models_2_models_su.txt
 
 ```
+
 To review the models manually, open the All_models_2_models_su.txt file in Excel. Identify any model names that require adjustment for compatibility with RAxML-NG.
 
 ### Step 4: Edit Model Names for Compatibility
@@ -595,6 +562,7 @@ sed -e 's/K2P+/K80+/g' \
     -e 's/TN+/TN93+/g' All_models_2.txt > All_models_3.txt
 
 ```
+
 If additional models need manual adjustments in RAxML-NG, edit the All_models_3.txt file directly and save it as All_models_4.txt.
 
 ### Step 5: Generate separate lists
@@ -605,6 +573,7 @@ cut -f2 All_models_3.txt > All_models_4_models.txt
 cut -f1 All_models_3.txt > All_models_4_names.txt
 
 ```
+
 These files will map gene names to their respective models for use in downstream phylogenetic analyses. Next, copy these final files into the folder containing the alignments for the RAxML-NG adaptive analyses. Please run the following command:
 
 ```
@@ -612,6 +581,7 @@ cp All_models_4_models.txt raxml/
 cp All_models_4_names.txt raxml/
 
 ```
+
 ## RAxML-NG Adaptive - Script (11RAxML-NG-adaptive.bash):
 
 I chose RAxML-NG adaptive for phylogenetic inference due to its significant advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
@@ -744,6 +714,7 @@ cd BS/
 cp *_ebg_median_support_prediction.newick no-hard-to-analyse-genes/
 cd ..
 cd no-hard-to-analyse-genes/
+
 ```
 
 To remove all genes specified in the file "All_genes.txt", use the command `rm`.
@@ -752,11 +723,13 @@ To remove all genes specified in the file "All_genes.txt", use the command `rm`.
 rm 4471_ebg_median_support_prediction.newick
 
 ```
+
 In this case, the gene was targeted in the `All_genes.txt` file.
 
 ### Species Tree Using Weighted ASTRAL - Script (14wastral_full.bash):
 
 We utilised wASTRAL to estimate the species tree, employing the `-h` version to reduce the influence of quartets with low support and long terminal branches. 
+
 
 ```
 
