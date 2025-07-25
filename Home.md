@@ -58,10 +58,11 @@ Before conducting downstream analyses, it is crucial to evaluate the number of r
 for f in *_R*.fastq.gz; do
    cat "$f" | awk -v fn="$f" -v OFS='\t' 'END{print fn, int(NR/4)}'
 done > raw_reads_summary_after_rename.txt
+
 ```
 
-# Pre-analysis and File Preparation - Script (1check_quality_sequencing.bash):
-## Quality Control with FastQC and MultiQC
+# Pre-analysis and File Preparation
+## Quality Control with FastQC and MultiQC - Script (1check_quality_sequencing.bash):
 This script conducts quality control (QC) checks on raw sequencing data using FastQC, followed by a summarisation of the results with MultiQC. This process is crucial to ensure that the data quality meets established standards before any further analyses are undertaken. 
 
 * FastQC: Assesses sequencing data to confirm it meets quality thresholds.
@@ -115,6 +116,7 @@ This script uses Trimmomatic to perform read trimming on paired-end sequencing d
 * Runs MultiQC to compile quality control reports into a single summary
 * Leaves the reviewing and further filtering of results for manual inspection.
 
+
 ```
 #!/bin/bash
 #
@@ -153,6 +155,7 @@ multiqc /path/Apocynaceae_allraw_2024/trimmed_files
 # This part is left to be implemented by you as it depends on your specific requirements
 
 ```
+
 Note: If preferred, you may find it beneficial to repeat the quality checking after trimming, as outlined in the section "Quality Control with FastQC and MultiQC" above.
 
 ## List of Files for Downstream Analyses
@@ -168,11 +171,14 @@ To remove duplicate lines (names) from a text file in Linux, you can use the `so
 ```
 sort Apocynaceae_all_files.txt | uniq > Apocynaceae_all_uniquenames.txt
 ```
+
 This final file is essential for the subsequent steps.
+
 
 ## Using HybPiper
 
 To proceed, you will need to utilise HybPiper. For comprehensive information on installation and usage, please refer to the [HybPiper Wiki](https://github.com/mossmatters/HybPiper/wiki). This resource offers detailed guidance on setting up the software, running analyses, and interpreting results.
+
 
 ## Assemble - Script (4assemble_HybPiper.bash):
 
@@ -401,6 +407,7 @@ xvfb-run Rscript –vanilla optrimal.R
 Note: if the final command does not work, please run the following command separately: ```Rscript optrimal.R```
 
 ### Step 2: CIAlign - Script (10.1CIalign.bash):
+
 CIAlign is a tool designed to improve the quality of sequence alignments by removing highly divergent sequences. It retains specific sequences, such as outgroups, even if they are divergent, ensuring that only sufficiently similar sequences remain. 
 
 The tool generates informative plots to visually represent sequence quality and the effects of the filtering process before and after divergence removal. The cleaned alignment file produced by CIAlign enhances the reliability of downstream analyses, such as phylogenetic tree building, by minimising the impact of divergent sequences.
@@ -503,6 +510,7 @@ Among these methods, wASTRAL-h demonstrated the highest accuracy and consistentl
 ## IQTree http://www.iqtree.org/doc/ - Script (11IQtree.bash)
 
 ### Estimate Model of Nucleotide Substitution
+
 This script automates the phylogenetic analysis of gene alignments using IQ-TREE2. It processes 50 genes in parallel through an array job, allowing up to 10 tasks to run simultaneously. For each gene, the script identifies the input alignment file, selects the best-fit nucleotide substitution model using ModelFinder (based on AICc), and constructs a maximum-likelihood tree with 1000 ultrafast bootstrap replicates to support the branches.
 
 The script optimises resource usage by determining the appropriate number of threads automatically. It can overwrite existing outputs, although users may choose to delete them if they prefer not to overwrite. Once the analysis is complete, all results are copied to a folder named "IQtree" for downstream analyses.
@@ -749,6 +757,7 @@ In this case, the gene was targeted in the `All_genes.txt` file.
 We utilised wASTRAL to estimate the species tree, employing the `-h` version to reduce the influence of quartets with low support and long terminal branches. The following Bash script (15wastral_full.bash) executes the tasks outlined below:
 
 ```
+
 #!/bin/bash
 #
 #SBATCH --chdir=/path/raxml/BS             
@@ -791,6 +800,7 @@ $WASTRAL_EXEC \
 ```
 
 ## Rooting the Species Tree
+
 In this study, we utilised 14 species as outgroups to root the species tree. We employed the phyx package for this purpose. For more information on the current programmes and their usage within phyx, please visit: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Below is the command used to date the Apocynaceae species tree.
 
 ```
