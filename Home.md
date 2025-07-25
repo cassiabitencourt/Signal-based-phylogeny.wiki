@@ -795,3 +795,7 @@ Feel free to get in touch: c.bitencourt@kew.org
 Citation: xxxxx  
 
 I would like to express my gratitude to Sidonie Bellot, Mohammad Vatanparast, Oscar Perez Escobar, and Rowan Schley for their kind assistance in debugging this workflow. Thank you, my friends!
+
+For further detailed methods, please have a look at these two link:
+by Sidonie Bellot https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md
+by Mohammad Vatamparast 
