@@ -536,7 +536,7 @@ To retain only the alignment file names along with their best-fit models, execut
 ```
 sed -e 's/.fasta.log//g' \
     -e 's/Best-fit model: //g' \
-    -e 's/ chosen according to AICc//g' All_models.txt > All_models_2.txt
+    -e 's/ chosen according to BIC//g' All_models.txt > All_models_2.txt
 ```
 
 ### Step 3: Review model names
