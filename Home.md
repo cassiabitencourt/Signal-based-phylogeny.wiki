@@ -588,14 +588,6 @@ cut -f1 All_models_3.txt > All_models_4_names.txt
 
 ```
 
-These files will map gene names to their respective models for use in downstream phylogenetic analyses. Next, copy these final files into the folder containing the alignments for the RAxML-NG adaptive analyses. Please run the following command:
-
-```
-cp All_models_4_models.txt raxml/
-cp All_models_4_names.txt raxml/
-
-```
-
 ## RAxML-NG Adaptive - Script (11RAxML-NG-adaptive.bash):
 
 I chose RAxML-NG adaptive for phylogenetic inference due to its significant advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
