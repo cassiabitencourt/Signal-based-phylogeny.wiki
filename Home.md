@@ -577,7 +577,7 @@ sed -e 's/GTR+/GTR+/g' \
     -e 's/TVM+/TVM+/g' All_models_2.txt > All_models_3.txt
 ```
 
-If additional models need manual adjustments in RAxML-NG, edit the All_models_3.txt file directly and save it as All_models_4.txt.
+If additional models need manual adjustments in RAxML-NG, edit the All_models_3.txt file directly and save it as All_models_4.txt. More details, please check Sidonie Bellot's [GitHub](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md#4-estimate-gene-trees)
 
 ### Step 5: Generate separate lists
 Split the formatted list into two files: one for models and one for gene names, for use in RAxML-NG.
