@@ -542,8 +542,8 @@ or/and
 
 ```
 sed -e 's/.fasta.log//g' \
-    -e 's/Best-fit model: //g' \
-    -e 's/ chosen according to AICc//g' All_models.txt > All_models_2.txt
+    -e 's/Corrected Akaike Information Criterion: //g' \
+    -e 's/ Corrected Akaike Information Criterion: //g' All_models.txt > All_models_2.txt
 ```
 
 ### Step 3: Review model names
