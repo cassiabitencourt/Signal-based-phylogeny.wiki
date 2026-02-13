@@ -538,7 +538,7 @@ sed -e 's/.fasta.log//g' \
     -e 's/Best-fit model: //g' \
     -e 's/ chosen according to BIC//g' All_models.txt > All_models_2.txt
 ```
-or
+or/and
 
 ```
 sed -e 's/.fasta.log//g' \
