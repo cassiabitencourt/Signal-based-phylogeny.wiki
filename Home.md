@@ -528,6 +528,16 @@ paste -d "\t" file_names.txt models.txt > All_models.txt
 rm file_names.txt models.txt
 
 ```
+or/and
+
+```
+ls *.log > file_names.txt
+while read f; do grep "Corrected Akaike Information Criterion: " $f; done < file_names.txt >> models.txt
+paste -d "\t" file_names.txt models.txt > All_models.txt
+rm file_names.txt models.txt
+
+```
+
 This generates a file named All_models.txt, which includes the log file names along with their corresponding best-fit models.
 
 ### Step 2: Format the model list
