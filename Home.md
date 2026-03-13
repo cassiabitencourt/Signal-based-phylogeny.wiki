@@ -462,6 +462,13 @@ cp *_taper_r_cT.fasta optrimal_last/
 
 **Run Step 1 again within the folder `optrimal_last/`**
 
+### If necessary changing the alignment extension before the phylogenetic tree reconstruction
+```
+for file in *_taper.fasta.aln; do
+    mv "$file" "${file%_taper.fasta.aln}.taper.fasta"
+done
+```
+
 # Building the phylogenetic tree: gene and species trees
 
 To estimate gene trees, we begin by selecting an appropriate nucleotide substitution model using IQtree. After selecting the model, the output from IQtree can be modified for use in RAxML-NG (specifically, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which allows for the extraction and adjustment of the best-fit model from IQtree log files. Gene tree estimation is then conducted using maximum likelihood methods in adaptive RAxML-NG, with the option to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and to implement machine learning techniques for handling large datasets.
