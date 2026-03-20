@@ -579,27 +579,7 @@ To review the models manually, open the All_models_2_models_su.txt file in Excel
 Create a command to replace any incompatible model names. For instance:
 
 ```
-sed -e 's/GTR+/GTR+/g' \
-    -e 's/HKY+/HKY+/g' \
-    -e 's/K2P+/K80+/g' \
-    -e 's/K3P+/K81+/g' \
-    -e 's/K3Pu+/K81uf+/g' \
-    -e 's/SYM+/SYM+/g' \
-    -e 's/TIM2e+/TIM2+/g' \
-    -e 's/TIM2+/TIM2uf+/g' \
-    -e 's/TIM3e+/TIM3+/g' \
-    -e 's/TIM3+/TIM3uf+/g' \
-    -e 's/TIMe+/TIM1+/g' \
-    -e 's/TIM+/TIM1uf+/g' \
-    -e 's/TNe+/TN93ef+/g' \
-    -e 's/TN+/TN93+/g' \
-    -e 's/TPM2+/TPM2+/g' \
-    -e 's/TPM2u+/TPM2uf+/g' \
-    -e 's/TPM3+/TPM3+/g' \
-    -e 's/TPM3u+/TPM3uf+/g' \
-    -e 's/TVMe+/TVMef+/g' \
-    -e 's/TVM+/TVM+/g'
-    -e 's/GTR/GTR/g' \
+sed -e 's/GTR/GTR/g' \
     -e 's/HKY/HKY/g' \
     -e 's/K2P/K80/g' \
     -e 's/K3P/K81/g' \
