@@ -51,7 +51,7 @@
 ## 4. Hybpiper-nf (_all-in-one-tool_)
 >The developed pipeline of [hybpiper-nf](https://bsapubs.onlinelibrary.wiley.com/doi/full/10.1002/aps3.11532) is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
 
->A single Hybpiper-nf command will directly provide multiple folders as output (e.g., list of names, Trimmomatic outputs, directories of processed genes, statistics summary, and alignments of multiple unaligned sequences). A folder containing DNA sequences will have files with the `.FNA` extension for all genes retrieved during hybpiper-nf assembly. For further align them, it may be necessary to use files with the `.fasta` extension. To convert from one format to the other, you can use the following command:
+>A single Hybpiper-nf command will directly provide multiple folders as output (e.g., list of names, Trimmomatic outputs, directories of processed genes, statistics summary, and multiple unaligned sequences). A folder containing DNA sequences will have files with the `.FNA` extension for all genes retrieved during hybpiper-nf assembly. For further align them, it may be necessary to use files with the `.fasta` extension. To convert from one format to the other, you can use the following command:
 
 ```
 for file in *.FNA; do
@@ -60,9 +60,7 @@ done
 ```
 
 ## 5. Alignments
-> 
-
-
+> We recommend you use [MUSCLE5](https://www.nature.com/articles/s41467-022-34630-w) to align your recovered genes. This latest version of MUSCLE the the most up-to-date for large alignments very common in the phylogenomic era. In this study, I did not use ensemble mode to align the 353 loci, although we observed better resolution of sequence heterogeneity in our data. However, its use is highly recommended if possible, as it is a time-consuming and computationally demanding jobs. Besides that, it requires a higher `-ulimit` In the original article, the authors demonstrated that ensembles mode helped resolve topologies with low support according to standard tools, increasing bipartition support, which subsequently corrected phylogenetic relationships. [Code]()
 
 ## 6. Cleaning
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
