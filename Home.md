@@ -3,7 +3,7 @@
 
 >If you choose to implement this in an HPC environment, we recommend testing each Slurm task using only five if you are using arrays/threads, etc. After completing these initial tests, you will receive an email detailing the memory required so you can adjust it accordingly (comparing the requested amount with the amount actually used). Remember that memory usage can vary between files, so it's wise to extrapolate slightly, but only by a small margin (e.g., +2 GB). The HPC community appreciates ​​good practices [see](https://help.cropdiversity.ac.uk).
 
-1. Raw data
+# 1. Raw data
   
 >If you will use older version of [hybpiper](), you will need ensure your raw data is in the correct format to your script: e.g. **Adenium_obesum_PAFTOL_004037_R1.fastq.gz** and **Adenium_obesum_PAFTOL_004037_R2.fastq.gz**. Here you implemented the up-to-date version called [hybpiper-nf]() - so, this tool automatically recognise the names_list from your input format (i.e. `_R*.fastq.gz` or `.fastq.gz`). Notice the previous examples may be useful anyway.     
   
