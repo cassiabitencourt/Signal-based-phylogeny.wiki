@@ -1,7 +1,7 @@
 # About this workflow
 >The detailed methodology below was employed in the study entitled [Integrative phylogenomics illuminates underlying processes in stable recalcitrant nodes of the Apocynaceae backbone](link to DOI), published in the journal TAXON. All analyses can be implemented in HPC systems. [Here](LINK) you will find the necessary slurm files for the [UKCropDiversity-HPC](https://doi.org/10.1002/ppp3.10607). For more details on the slurm file scheduling system, [see here](https://slurm.schedmd.com/sbatch.html). Alternatively, you can simply run these [bash scripts](LINK) locally on your computer.
 
->If you choose to implement this in an HPC environment, we recommend testing each Slurm task using only five if you are using arrays/threads, etc. After completing these initial tests, you will receive an email detailing the memory required so you can adjust it accordingly (comparing the requested amount with the amount actually used). Remember that memory usage can vary between files, so it's wise to extrapolate slightly, but only by a small margin (e.g., +2 GB). The HPC community appreciates ​​good practices.
+>If you choose to implement this in an HPC environment, we recommend testing each Slurm task using only five if you are using arrays/threads, etc. After completing these initial tests, you will receive an email detailing the memory required so you can adjust it accordingly (comparing the requested amount with the amount actually used). Remember that memory usage can vary between files, so it's wise to extrapolate slightly, but only by a small margin (e.g., +2 GB). The HPC community appreciates ​​good practices [see](https://help.cropdiversity.ac.uk).
 
 ## Raw data manipulation
   
