@@ -60,7 +60,7 @@ done
 ```
 
 ## 5. Alignments
-> We recommend you use [MUSCLE5](https://www.nature.com/articles/s41467-022-34630-w) to align your recovered genes. This latest version of MUSCLE is the most up-to-date for large alignments very common in the phylogenomic era. In this study, I did not use ensemble mode to align the 353 loci and instead we implemented Super5 parameter, as a result we observed better resolution of sequence heterogeneity in our data. However, its use is highly recommended if possible, as it is a time-consuming and computationally demanding jobs. Besides that, it requires a higher `-ulimit` In the original article, the authors demonstrated that ensembles mode helped resolve topologies with low support according to standard tools, increasing bipartition support, which subsequently corrected phylogenetic relationships. [Code]()
+> We recommend you use [MUSCLE5](https://www.nature.com/articles/s41467-022-34630-w) to align your recovered genes. This latest version of MUSCLE is the most up-to-date for large alignments very common in the phylogenomic era. In this study, I did not use ensemble mode to align the 353 loci and instead we implemented the Super5 parameter (i.e. recommended for large datasets), as a result we observed better resolution of sequence heterogeneity in our data. However, its use is highly recommended if possible, as it is a time-consuming and computationally demanding jobs. Besides that, it requires a higher `-ulimit` In the original article, the authors demonstrated that ensembles mode helped resolve topologies with low support according to standard tools, increasing bipartition support, which subsequently corrected phylogenetic relationships. [Code]()
 
 ## 6. Cleaning
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
