@@ -3,12 +3,15 @@
 
 >If you choose to implement this in an HPC environment, we recommend testing each Slurm task using only five if you are using arrays/threads, etc. After completing these initial tests, you will receive an email detailing the memory required so you can adjust it accordingly (comparing the requested amount with the amount actually used). Remember that memory usage can vary between files, so it's wise to extrapolate slightly, but only by a small margin (e.g., +2 GB). The HPC community appreciates ​​good practices [see](https://help.cropdiversity.ac.uk).
 
-# How to setting up a slurm job?
+# How do I set up a job in Slurm?
 >For more details about the slurm file scheduling system, [see here](https://slurm.schedmd.com/sbatch.html). Below there is an example you can use.
 `
+
 #!/bin/bash
 #SBATCH --chdir=/path/to/my/working/directory # sets the working directory
+
 #SBATCH --job-name=fastqc # assigns a name to the job
+
 #SBATCH --partition=long # submit the job to a queue, which is defined according to amount of memory and time/days to complete the job 
 #SBATCH --array=1-353 # it will launch multiple simultaneous tasks, useful for a large number of files (e.g. 353 genes to align)   
 #SBATCH --ntasks=1 # number of processes per array (e.g. here requesting one)
@@ -16,6 +19,7 @@
 #SBATCH --mem=12G # amount of memory reserved per task
 #SBATCH --mail-user=email@kew.org # send status update for this email
 #SBATCH --mail-type=END,FAIL # send status update for the email above if the slurm job fail or finish 
+
 `
 
 # 1. Raw data
