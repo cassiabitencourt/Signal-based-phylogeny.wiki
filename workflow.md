@@ -66,103 +66,12 @@ done
 >This is a key step after the alignment process, as it allows for the automatic exclusion of gaps, as well as through a user-defined threshold; furthermore, spurious sequences and/or rogue species can be excluded at this stage. The degree of cleaning required will depend primarily on the taxonomic scale and the distance between taxa. At the order (e.g. Gentianales) and family level (e.g. Apocynaceae), cleaning tends to be more complex than between species within the same genus. Therefore, at the family level (as in our study here), we recommend four subsequent steps, as suggested by Sidonie Bellot [here](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md#3-spot-alignment-issues-and-clean-alignments).  
 
 * We first ran [optrimal]()
- 
+* In the second step we implemented [CIAlign]() 
+* Then, we used [TAPER]() 
+* Finally, we recommend to run [optrimal]() through TAPER output files
 
+>If necessary changing the aligned file extension before further phylogenetic inferences, use the following command:
 
-### Step 2: CIAlign - Script (8CIalign.bash):
-
-CIAlign is a tool designed to improve the quality of sequence alignments by removing highly divergent sequences. It retains specific sequences, such as outgroups, even if they are divergent, ensuring that only sufficiently similar sequences remain. 
-
-The tool generates informative plots to visually represent sequence quality and the effects of the filtering process before and after divergence removal. The cleaned alignment file produced by CIAlign enhances the reliability of downstream analyses, such as phylogenetic tree building, by minimising the impact of divergent sequences.
-
-**Key Features:**
-- **Divergence removal** based on a customisable percentage identity threshold (e.g., 85%).
-- **Retention of specified sequences** (e.g., outgroups or specific taxa of interest) using a predefined list.
-- **Output plots** to visualise and assess alignment quality:
-  - **Input plot:** Displays the initial alignment data before divergence removal.
-  - **Output plot:** Shows the final, filtered alignment and the effects of divergence removal.
-  - **Markup plot:** Highlights the positions in the alignment where sequences have been removed or retained.
-  - **Output alignments:** Provides a file containing the cleaned alignment.
-
-
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/mafft/CIalign        
-#SBATCH --job-name=CIAlign                 
-#SBATCH --partition=long                   
-#SBATCH --array=1-353%10                   
-#SBATCH --ntasks=1                        
-#SBATCH --cpus-per-task=10                 
-#SBATCH --mem=3G                           
-#SBATCH --mail-user=email@kew.org          
-#SBATCH --mail-type=END,FAIL              
-
-# Print the current task ID (useful for debugging and logging).
-echo $SLURM_ARRAY_TASK_ID
-
-# Extract the name of the gene file for the current task ID from the Gene_names.txt file.
-# 'lineid' corresponds to the task ID, and the script retrieves the matching line.
-name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
-
-# Print the name of the gene file being processed (useful for logging and debugging).
-echo $name
-
-# Run CIAlign with specified options.
-CIAlign \
-  --infile /path/mafft/CIalign/"$name"_alM.fasta \           
-  --outfile_stem /path/mafft/CIalign/"$name".CIalign.fasta \  
-  --remove_divergent \                                        
-  --remove_divergent_minperc 0.85 \                           
-  --retain_str /path/scripts/outgroups.txt \                 
-  --plot_input --plot_output --plot_markup                    
-
-```
-
-### Step 3: TAPER - Script (9taper.bash):
-
-We use TAPER to process a set of gene sequence files, correcting errors in multiple sequence alignments. 
-
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/mafft/CIalign            
-#SBATCH --job-name=taper                       
-#SBATCH --partition=medium                    
-#SBATCH --array=1-353%20                       
-#SBATCH --ntasks=1                             
-#SBATCH --cpus-per-task=20                     
-#SBATCH --mem=2G                               
-#SBATCH --mail-user=email@kew.org              
-#SBATCH --mail-type=END,FAIL                   
-
-echo $SLURM_ARRAY_TASK_ID                      
-
-# Extracts the gene name from the file Gene_names.txt corresponding to the current task ID
-name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
-
-echo $name                                    
-
-# Path to the Julia script for TAPER (a tool for error correction in sequence alignments)
-JULIA_EXEC=/path/apps/TAPER/correction_multi.jl
-
-# Runs the TAPER tool on the cleaned CIAlign fasta file using Julia
-/path/apps/conda/bin/julia $JULIA_EXEC -m N -a N "$name".CIalign.fasta_cleaned.fasta > "$name"_taper_r_cT.fasta
-
-```
-
-### Step 4: repeat step 1
-Before proceeding with the downstream analyses, repeat Step 1. To do this, create a copy of the TAPER output files in a new folder and run `PASTA_taster.bash` again. Follow the commands provided below:
-
-```
-mkdir optrimal_last
-cp *_taper_r_cT.fasta optrimal_last/
-
-```
-
-**Run Step 1 again within the folder `optrimal_last/`**
-
-### If necessary changing the alignment extension before the phylogenetic tree reconstruction
 ```
 for file in *_taper.fasta.aln; do
     mv "$file" "${file%_taper.fasta.aln}.taper.fasta"
