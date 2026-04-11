@@ -3,7 +3,7 @@
 
 >If you choose to implement this in an HPC environment, we recommend testing each Slurm task using only five if you are using arrays/threads, etc. After completing these initial tests, you will receive an email detailing the memory required so you can adjust it accordingly (comparing the requested amount with the amount actually used). Remember that memory usage can vary between files, so it's wise to extrapolate slightly, but only by a small margin (e.g., +2 GB). The HPC community appreciates ​​good practices [see](https://help.cropdiversity.ac.uk).
 
-# How do I set up a job in Slurm?
+## How do I set up a job in Slurm?
 >For more details about the slurm file scheduling system, [see here](https://slurm.schedmd.com/sbatch.html). Below there is an example you can use.
 ```
 #!/bin/bash
@@ -39,17 +39,17 @@
 
 ```
 
-# 1. Raw data
+## 1. Raw data
   
 >If you will use an older version of [hybpiper](https://github.com/mossmatters/HybPiper), you will need ensure your raw data is in the correct format to your script: e.g. **Adenium_obesum_PAFTOL_004037_R1.fastq.gz** and **Adenium_obesum_PAFTOL_004037_R2.fastq.gz**. Here we implemented the up-to-date version called [hybpiper-nf](https://github.com/chrisjackson-pellicle/hybpiper-nf) - so, this tool automatically recognise the names_list from your input format (i.e. `_R*.fastq.gz` or `.fastq.gz`). Notice the previous examples may be useful anyway.     
   
-# 2. Checking the number of reads
+## 2. Checking the number of reads
 >There are several steps that can provide insight into data quality control. The first step is to assess the number of reads in your raw data. This assessment helps identify which files meet your expectations for further processing. Usually, to avoid including unwanted taxa in your study, it is not useful to retain files with less than 20,000 reads for further quality checks. [Code]()
 
-# 3. Quality Control
+## 3. Quality Control
 >Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. [Code]()
 
-# 4. Hybpiper-nf (_all-in-one-tool_)
+## 4. Hybpiper-nf (_all-in-one-tool_)
 >The developed pipeline of [hybpiper-nf](https://bsapubs.onlinelibrary.wiley.com/doi/full/10.1002/aps3.11532) is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
 
 >A single Hybpiper-nf command will directly provide multiple folders as output (e.g., list of names, Trimmomatic outputs, directories of processed genes, statistics summary, and alignments of multiple unaligned sequences). A folder containing DNA sequences will have files with the `.FNA` extension for all genes retrieved during hybpiper-nf assembly. For further align them, it may be necessary to use files with the `.fasta` extension. To convert from one format to the other, you can use the following command:
@@ -60,12 +60,12 @@ for file in *.FNA; do
 done
 ```
 
-# 5. Alignments
+## 5. Alignments
 > 
 
 
 
-# 6. Cleaning
+## 6. Cleaning
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
 This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
 
