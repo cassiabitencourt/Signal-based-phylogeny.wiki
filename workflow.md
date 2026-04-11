@@ -47,7 +47,7 @@
 >There are several steps that can provide insight into data quality control. The first step is to assess the number of reads in your raw data. This assessment helps identify which files meet your expectations for further processing. Usually, to avoid including unwanted taxa in your study, it is not useful to retain files with less than 20,000 reads for further quality checks. [Code]()
 
 # 3. Quality Control
-Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. [Code]()
+>Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. [Code]()
 
 ## Read trimming - Script (2trimmomatic_faster.bash):
 This script uses Trimmomatic to perform read trimming on paired-end sequencing data, effectively removing low-quality sequences and adapters to optimise data quality for downstream analyses. 
