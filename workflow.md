@@ -50,8 +50,9 @@
 >Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. [Code]()
 
 # 4. Hybpiper-nf (_all-in-one-tool_)
->The developed pipeline of hybpiper-nf is now implementing in a single command - from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
+>The developed pipeline of hybpiper-nf is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
 
+>
 
 ### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools. Script (6FNAtoFASTA.bash):
 
