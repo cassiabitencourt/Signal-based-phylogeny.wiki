@@ -5,13 +5,10 @@
 
 # How do I set up a job in Slurm?
 >For more details about the slurm file scheduling system, [see here](https://slurm.schedmd.com/sbatch.html). Below there is an example you can use.
-`
-
+```
 #!/bin/bash
 #SBATCH --chdir=/path/to/my/working/directory # sets the working directory
-
 #SBATCH --job-name=fastqc # assigns a name to the job
-
 #SBATCH --partition=long # submit the job to a queue, which is defined according to amount of memory and time/days to complete the job 
 #SBATCH --array=1-353 # it will launch multiple simultaneous tasks, useful for a large number of files (e.g. 353 genes to align)   
 #SBATCH --ntasks=1 # number of processes per array (e.g. here requesting one)
@@ -20,7 +17,7 @@
 #SBATCH --mail-user=email@kew.org # send status update for this email
 #SBATCH --mail-type=END,FAIL # send status update for the email above if the slurm job fail or finish 
 
-`
+```
 
 # 1. Raw data
   
