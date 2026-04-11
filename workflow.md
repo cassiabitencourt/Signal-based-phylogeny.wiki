@@ -60,43 +60,12 @@ for file in *.FNA; do
 done
 ```
 
-# After the HybPiper: alignment and cleaning process
-## (i) Alignment - Script (7mafft.bash):
-This script performs multiple sequence alignments using the MAFFT linsi algorithm ([MAFFT software](https://mafft.cbrc.jp/alignment/software/)). It processes each gene sequence file located in the directory /path/Gene_files. The linsi algorithm is selected for its accuracy in alignment, with settings that adjust the sequence direction and permit a maximum of 1000 iterations. 
-
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/Gene_files           
-#SBATCH --job-name=mafft                   
-#SBATCH --partition=medium                 
-#SBATCH --array=1-353%10                   
-#SBATCH --ntasks=1                         
-#SBATCH --cpus-per-task=10                 
-#SBATCH --mem=7G                           
-#SBATCH --mail-user=email@kew.org          
-#SBATCH --mail-type=END,FAIL               
-
-# Print the SLURM array task ID for debugging purposes
-echo $SLURM_ARRAY_TASK_ID
-
-# Extract the gene name corresponding to the current task index from the Gene_names.txt file
-name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
-
-# Print the gene name for debugging purposes
-echo $name
-
-# Align, adjusts direction and sets the maximum number of iterations to 1000
-linsi --adjustdirectionaccurately --maxiterate 1000 /path/Gene_files/"$name".fasta > /path/mafft/"$name"_alM.fasta
-
-# Output file with aligned sequences will be saved in the '/path/mafft/' directory with the suffix '_alM.fasta'
-
-```
-
-###  Ensure you verify and exclude `_R_` (preceding the taxa name) due to the reverse complement. Alternatively, use the correct MAFFT parameters to avoid these issues. For guidance on the appropriate commands, you can refer to the MAFFT help section by using the command: `mafft --help`.
+# 5. Alignments
+> 
 
 
-## (ii) Cleaning the alignment output
+
+# 6. Cleaning
 ### Step 1: optrimAl - Script (PASTA_taster.bash):
 This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
 
