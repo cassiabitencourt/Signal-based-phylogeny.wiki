@@ -63,80 +63,10 @@ done
 > We recommend you use [MUSCLE5](https://www.nature.com/articles/s41467-022-34630-w) to align your recovered genes. This latest version of MUSCLE is the most up-to-date for large alignments very common in the phylogenomic era. In this study, I did not use ensemble mode to align the 353 loci and instead we implemented the Super5 parameter (i.e. recommended for large datasets), as a result we observed better resolution of sequence heterogeneity in our data. However, ensembles is highly recommended if possible, as it is a time-consuming and computationally demanding jobs. Besides that, it requires a higher `-ulimit` In the original article, the authors demonstrated that ensembles mode helped resolve topologies with low support according to standard tools, increasing bipartition support, which subsequently corrected phylogenetic relationships. [Code]()
 
 ## 6. Cleaning
-### Step 1: optrimAl - Script (PASTA_taster.bash):
-This script acts as a wrapper for optrimAl, utilising trimAl 1.2 to generate sequence alignments trimmed at progressively stricter thresholds. It summarises alignment statistics using AMAS and identifies the optimal trimming threshold that maximises parsimony-informative characters, while keeping data loss within one median absolute deviation above the median.
+>This is a key step after the alignment process, as it allows for the automatic exclusion of gaps, as well as through a user-defined threshold; furthermore, spurious sequences and/or rogue species can be excluded at this stage. The degree of cleaning required will depend primarily on the taxonomic scale and the distance between taxa. At the order (e.g. Gentianales) and family level (e.g. Apocynaceae), cleaning tends to be more complex than between species within the same genus. Therefore, at the family level (as in our study here), we recommend four subsequent steps, as suggested by Sidonie Bellot [here](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md#3-spot-alignment-issues-and-clean-alignments).  
 
-Alignments that exceed a data loss cap (default set at 30%) are excluded. This method effectively accounts for missing data in each dataset, avoiding excessive trimming by employing dynamic thresholds rather than a fixed gap cutoff (for example, the parameter "-gt 0.60" in trimAl). This approach reduces the risk of losing informative data in certain datasets.
-
-**Input requirements:**  
-- The R script `optrimal.R`  
-- A text file listing trimming thresholds (`cutoff_trim.txt`)  
-- Correct paths for the working directory and trimAl  
-- Proper file naming patterns for alignment files  
-
-All files, including `PASTA_taster.bash`, must be placed in the same folder as the alignment files. 
-
-**Outputs include:**  
-- Optimally trimmed alignments  
-- Data loss summaries  
-- Graphs  
-- AMAS statistics  
-
-Temporary directories for threshold-specific results should be deleted after use. For further details, please refer to the [documentation](https://github.com/keblat/bioinfo-utils/blob/master/docs/advice/scripts/optrimAl.txt). 
-
-```
-#!/bin/bash
-# PASTA_taster.sh - run this first
-
-# This script tests if the pasta is gluten-free.
-# JK. This is a wrapper around optrimAl that generates trimmed alignments using trimAl 1.2 (Capella-Gutierrez et al, 2009) at successively stricter trimming thresholds then summarises statistics for these trimmed alignments using AMAS (Borowiec, 2016).
-# It calls the optrimAl script, which then returns all alignment files trimmed to an optimum threshold defined as yielding the maximum proportion of parsimony informative characters but losing no more data than one median absolute deviation above the median data loss across the entire range of trimming thresholds being tested.
-# Alignments that lose more than a set cap of data (default 30% in the script) after optimal trimming are not returned.
-# Theoretically, I prefer this approach because it considers the amount of missing data in each data set and avoids excessive trimming, instead of setting an arbitrary fixed gap threshold, which DOES result in loss of informativeness in some data sets.
-# Empirically, this approach has NOT been tested.
-# If you find any bugs, please modify accordingly and let me know (totally optional). I will probably not have any time to troubleshoot in the near future (maybe when I'm finally retired). Good luck! ZQ
-
-# This script produces A LOT of output.
-# Alignment files (e.g. *.aln) returned to the working directory are the optimally trimmed alignments.
-# overlost.txt lists the alignments where data loss exceeded the cap.
-# dldp*.png are graphs showing the proportion of parsimony informative characters and data loss at each trimming threshold, as well as the selected trimming threshold, for each alignment.
-# dldp*.csv are the raw data from which the graphs are produced.
-# summary*.txt are the summary statistics produced by AMAS.
-# Directories named with the specified trimming threshold values (e.g. 0.1) should be deleted immediately once done with analysis as they take up ALOT of space.
-
-# Provide a text file with desired trimming threshold values, one per line (cutoff_trim.txt).
-# Make sure to set the working directory and trimAl path correctly, that optrimal.R and cutoff_trim.txt are in the same directory, update the file name pattern for the alignment where required and provide a set of trimming thresholds (any number of thresholds from 0 to 1, one threshold per line, must include 0 and 1) in the cutoff_trim.txt input file.
-# My working directory in this case was ‘~/zq/working/optrimal’, my trimAl path was ‘~/zq/bin/trimAl/source/trimal’ and my file name pattern was 'g*' so just change those accordingly.
-# This script WILL generate non-fatal errors where alignments are missing - check if these alignments were intentionally omitted or went missing for some other reason.
-
-while read cutoff_trim
-do
-        cd /path/mafft
-        mkdir $cutoff_trim
-
-        for alignment in g*
-        do
-          /path/trimal -in ${alignment}/output_alignment.fasta -out ${cutoff_trim}/${alignment}.aln -htmlout ${cutoff_trim}/${alignment}.htm -gt $cutoff_trim
-
-                # check if the alignment was trimmed to extinction by trimAl
-
-                if grep ' 0 bp' ${cutoff_trim}/${alignment}.aln
-                then
-                        rm -f ${cutoff_trim}/${alignment}.aln
-                fi
-        done
-
-        cd /path/mafft/${cutoff_trim}
-        python3 /path/amas/AMAS.py summary -f fasta -d dna -i *.aln
-
-        mv summary.txt ../summary_${cutoff_trim}.txt
-
-done < cutoff_trim.txt
-
-xvfb-run Rscript –vanilla optrimal.R 
-```
-
-Note: if the final command does not work, please run the following command separately: ```Rscript optrimal.R```
+* We first ran [optrimal]()
+ 
 
 
 ### Step 2: CIAlign - Script (8CIalign.bash):
