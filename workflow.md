@@ -38,7 +38,6 @@
 # send status update for the email above if the slurm job fail or finish 
 
 ```
-
 ## 1. Raw data
   
 >If you will use an older version of [hybpiper](https://github.com/mossmatters/HybPiper), you will need ensure your raw data is in the correct format to your script: e.g. **Adenium_obesum_PAFTOL_004037_R1.fastq.gz** and **Adenium_obesum_PAFTOL_004037_R2.fastq.gz**. Here we implemented the up-to-date version called [hybpiper-nf](https://github.com/chrisjackson-pellicle/hybpiper-nf) - so, this tool automatically recognise the names_list from your input format (i.e. `_R*.fastq.gz` or `.fastq.gz`). Notice the previous examples may be useful anyway.     
