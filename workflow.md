@@ -52,9 +52,7 @@
 # 4. Hybpiper-nf (_all-in-one-tool_)
 >The developed pipeline of [hybpiper-nf](https://bsapubs.onlinelibrary.wiley.com/doi/full/10.1002/aps3.11532) is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
 
->
-
-### Converting `.FNA` files to `.fasta` format allows for better compatibility with various tools. Script (6FNAtoFASTA.bash):
+>A single Hybpiper-nf command will directly provide multiple folders as output (e.g., list of names, Trimmomatic outputs, directories of processed genes, statistics summary, and alignments of multiple unaligned sequences). A folder containing DNA sequences will have files with the `.FNA` extension for all genes retrieved during hybpiper-nf assembly. For additional alignments, it may be necessary to use files with the `.fasta` extension. To convert from one format to the other, you can use the following command:
 
 ```
 for file in *.FNA; do
