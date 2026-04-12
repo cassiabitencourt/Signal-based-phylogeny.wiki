@@ -101,14 +101,14 @@ sed -e 's/.fasta.log//g' \
 ```
 
 ```
-# identify inconsistencies between IQTree with the RAxML-NG models
+# identify inconsistencies between IQTree and the RAxML-NG models
 cut -f2 All_models_2.txt > All_models_2_models.txt
 sort -u All_models_2_models.txt > All_models_2_models_su.txt
 
 ```
 
 ```
-# replace incompatible models by tools supported by RAxML-NG
+# replace incompatible models by allowing those supported by RAxML-NG
 sed -e 's/GTR/GTR/g' \
     -e 's/HKY/HKY/g' \
     -e 's/K2P/K80/g' \
@@ -137,93 +137,17 @@ cut -f2 All_models_3.txt > All_models_4_models.txt # list of models
 cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes 
 ```
 
-## 7. Gene tree inferences with adaptive RAxML-NG
+## 8. Gene tree inferences with adaptive RAxML-NG
 
-I chose RAxML-NG adaptive for phylogenetic inference due to its advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
+>I chose [adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)) for phylogenetic inference due to its advantages over the standard non-adaptive versions. Standard maximum likelihood inferences rely on heuristic tree searches across tree spaces, which often yield multiple distinct gene trees with a large range of differences in log-likelihood scores, depending if there is enough phylogenetic signal to recover appropriated topology. The adaptive version of RAxML-NG implemented an adaptive search, which takes into account predicted difficulty score from the empirical data [see Haag et al. 2022](https://doi.org/10.1093/molbev/msac254). 
 
-The adaptive version of RAxML-NG improves this process by adjusting the search strategy based on the dataset's predicted difficulty, as introduced by [Haag et al. 2022](https://doi.org/10.1093/molbev/msac254). For straightforward datasets, the non-adaptive version converges quickly, while the adaptive version can terminate earlier, saving time without sacrificing accuracy. In contrast, for challenging datasets, the adaptive strategy efficiently identifies one of the multiple equally likely topologies, thus reducing analysis time. For datasets of intermediate difficulty, the adaptive approach flexibly adjusts the search depth only when necessary, ensuring an efficient balance between thoroughness and speed.
-
-For more information on RAxML-NG adaptive, visit the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). 
-
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/raxml               
-#SBATCH --job-name=RAxMLadaptive          
-#SBATCH --partition=long                  
-#SBATCH --array=1-183                     
-#SBATCH --ntasks=4                        
-#SBATCH --cpus-per-task=4                 
-#SBATCH --mem=2G                          
-#SBATCH --mail-user=email@kew.org         
-#SBATCH --mail-type=END,FAIL              
+>The first advantage lies in simple datasets, where non-adaptive search converges anyway - here the adaptive search in datasets with rugged likelihood surfaces will be interrupted earlier—therefore, this version first saves time without penalizing accuracy (**AND** on the contrary, it improves it). The second and main advantage is related to phylogenetic signal filtering, where adaptive search identifies the difficulty score and builds a fast NNI topology if the data does not contain sufficient signal, in addition to issuing a warning to discard it (e.g. in the summary method step). In cases of intermediate or easy scores (= containing higher phylogenetic signal), the gene tree will be built slowly, throughout teh implementation of different methods (i.g., NNI + SPR refinement). For more information on adaptive RAxML-NG, see the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). [Code]()
 
 
-# Print the task ID for tracking purposes
-echo "SLURM_ARRAY_TASK_ID: $SLURM_ARRAY_TASK_ID"
-
-# Extract the gene name from Gene_names.txt
-name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/All_models_4_names.txt)
-echo "Using gene name: $name"
-
-# Extract the model from All_models_4_models.txt
-model=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/All_models_4_models.txt)
-echo "Using model: $model"
-
-# Path to RAxML adaptive binary
-RAxMLadaptive_EXEC=/path/apps/raxml-ng/bin/raxml-ng-adaptive
-
-# Run RAxML-NG adaptive with the selected gene and model
-$RAxMLadaptive_EXEC \
- --adaptive \                          
- --msa "$msa_file" \                   
- --model "$model" \                    
- --prefix "$name"                      
-
-```
-
-## EBG: Educated Bootstrap Guesser - Script (12EBG_bootstrap.bash):
+## 9. Bootstrap support estimates
 
 The EBG tool predicts nonparametric Felsenstein bootstrap support for phylogenies from RAxML-NG. For more information on EBG, see the documentation [here](https://github.com/wiegertj/EBG/wiki). 
 
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/raxml/BS         
-#SBATCH --job-name=EBG                
-#SBATCH --partition=himem            
-#SBATCH --array=1-183                
-#SBATCH --ntasks=2                   
-#SBATCH --cpus-per-task=2            
-#SBATCH --mem=4G                     
-#SBATCH --mail-user=email@kew.org    
-#SBATCH --mail-type=END,FAIL         
-
-# Output the task ID for reference
-echo $SLURM_ARRAY_TASK_ID
-
-# Extract the gene name corresponding to the current task ID from 'All_models_4_names.txt'
-name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/All_models_4_names.txt)
-echo $name
-
-# Extract the model corresponding to the current task ID from 'All_models_4_models.txt'
-model=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/raxml/All_models_4_models.txt)
-echo $model
-
-# Set the path to the EBG tool and RAxML-NG binary
-EBG_EXEC=/path/apps/conda/bin/ebg           
-raxmlng_EXEC=/path/apps/raxml-ng-dev/bin/raxml-ng  
-
-# Run the EBG tool for bootstrap analysis, providing input files and output locations
-$EBG_EXEC -msa /path/raxml/"$name"_taper_r_cT.fasta \       
-          -tree /path/raxml/raxml_"$name".raxml.bestTree \   
-          -model /path/raxml/raxml_"$name".raxml.bestModel \ 
-          -t b \                                           
-          -o /path/raxml/BS/"$name"_ebg \                    
-          -redo \                                           
-          -raxmlng $raxmlng_EXEC                           
-
-```
 
 ## Extracting difficult-to-analyse genes from RAxML log files - Script (13hard-to-analyse-genes-extraction.bash):
 
