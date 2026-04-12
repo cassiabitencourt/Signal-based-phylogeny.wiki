@@ -143,17 +143,13 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 >The first advantage lies in simple datasets, where non-adaptive search converges anyway - here the adaptive search in datasets with rugged likelihood surfaces will be interrupted earlier—therefore, this version first saves time without penalizing accuracy (**AND** on the contrary, it improves it). The second and main advantage is related to thw filtering of the phylogenetic signal, where adaptive search identifies the difficulty score and builds a fast NNI topology if the data does not contain what they call "enough" phylogenetic signal, in addition to issuing a warning to discard it (e.g. in the summary method step - ASTRAL). In cases of intermediate or easy scores (= containing higher phylogenetic signal), the gene tree will be built slowly, throughout an implementation of different methods (i.g., NNI + SPR refinement). For more information on adaptive RAxML-NG, see the documentation [here](https://github.com/amkozlov/raxml-ng/wiki). [Code]()
 
-
 ## 9. Bootstrap support estimates
 
 The [EBG - Educated Bootstrap Guesser](https://github.com/wiegertj/EBG/wiki) was developed to handle predicts nonparametric Felsenstein bootstrap support (FBS) for large datasets and we used here to predict the FBS through gene trees produced by adaptive RAxML-NG. For more information on how to interpret EBG outputs, see [Results and Interpretation here](https://github.com/wiegertj/EBG/wiki/Results-and-Interpretation). [Code]()
 
-
 ## 10. Extracting _signal-bearing_ and _noise-genes_ 
 
-Hard-to-analyse genes, as defined by RAxML-NG Adaptive, are those that lack sufficient phylogenetic signal based on various phylogenetic properties, quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I constructed the species tree both with and without these genes to assess their impact on phylogenetic relationships. 
-
-
+In the log files originated from the adaptive RAxML-NG, we can get the list of those that lack sufficient phylogenetic signal  through the definition named "Hard-to-analyse genes". The RAxML-NG implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-genes_. 
 
 ## 11. Summary methods for species trees
 
