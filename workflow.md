@@ -214,17 +214,16 @@ In this study, we utilised 14 species as outgroups to root the species tree. We 
 
 ```
 
-## Author  
+## Contibutions  
 Cássia Bitencourt  
-Kew Research Fellow, Priority 2 - Trait, Diversity and Function  
-Royal Botanic Gardens, Kew  
+Kew Research Fellow, [Trait, Diversity and Function](https://www.kew.org/science/our-science/departments/trait-diversity-and-function), Royal Botanic Gardens, Kew  
 
-Feel free to get in touch: c.bitencourt@kew.org  
+Any questions? Feel free to get in touch via c.bitencourt@kew.org  
 
 Citation: xxxxx  
 
-I would like to express my gratitude to Sidonie Bellot, Mohammad Vatanparast, Oscar A. Pérez-Escobar, and Rowan Schley for their kind assistance in debugging this workflow. Thank you, my friends!
+I would like to dedicate a deep **thank you** to the co-contributors Sidonie Bellot, Mohammad Vatanparast, Oscar A. Pérez-Escobar, and Rowan Schley for their kind assistance and teaching in bioinformatics. Thank you, my friends!
 
-For further detailed methods, please refer to the following links:
+For more phylogenomics, please refer to the following links:
 - Sidonie Bellot: [GitHub Link](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md)
 - Mohammad Vatamparast: [GitHub Link](https://github.com/Smithsonian/Fabaceae_Phylogenomics_workflow.git)
