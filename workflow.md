@@ -46,7 +46,7 @@
 >There are several steps that can provide insight into data quality control. The first step is to assess the number of reads in your raw data. This assessment helps identify which files meet your expectations for further processing. Usually, to avoid including unwanted taxa in your study, it is not useful to retain files with less than 20,000 reads for further quality checks. Usually the raw data is found in a folder within the cluster (except for small datasets). [Code](https://github.com/cassiabitencourt/Signal-based-phylogeny/blob/main/Scripts/slurms/2.raw.reads.count.sh)
 
 ## 3. Quality Control
->Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. [Code]()
+>Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. As it depends on raw data, usually this step is more appropriated if run on a cluster. [Code](https://github.com/cassiabitencourt/Signal-based-phylogeny/blob/main/Scripts/slurms/3.data.quality.sequencing.sh)
 
 ## 4. Hybpiper-nf (_all-in-one-tool_)
 >The developed pipeline of [hybpiper-nf](https://bsapubs.onlinelibrary.wiley.com/doi/full/10.1002/aps3.11532) is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
