@@ -160,6 +160,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 >Although we have not considered branch lenghts in this study, it is important to known that ASTRAL-like methods estimate branch lengths in coalescence units (CUs) for all internal branches. Thus, the lengths of the branches are proportional to the number of generations spanned by the branch and inversely proportional to the population size (please read this [paper](https://arxiv.org/pdf/1904.03826) and this [one](https://www.cell.com/trends/ecology-evolution/abstract/S0169-5347(09)00084-6?_returnURL=https%3A%2F%2Flinkinghub.elsevier.com%2Fretrieve%2Fpii%2FS0169534709000846%3Fshowall%3Dtrue)). The CU length is important in the colacescent model approach because CULength is what identifies the amount of discordance/conflict in the topology. Short branches lead to more discordance, especially when adjacent to other long branch. However, [CASTLES](https://github.com/ytabatabaee/CASTLES) is the new tool within ASTER that allows you to estimate branch length in substitution units (SU).
 
 >See below:
+
 [Code]() - weighted ASTRAL (--mode 1)
 
 [Code]() - unweighted ASTRAL (--mode 4)
