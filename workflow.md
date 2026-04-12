@@ -78,7 +78,7 @@ for file in *_taper.fasta.aln; do
 done
 ```
 
-## 7. Substitution Model Estimates
+## 7. Substitution model estimates
 
 >We used IQ-TREE2 to estimate substitutions models for the A353 loci. As described in the article, the best-fit model for each gene was selected based on the AICc (i.e. Corrected Akaike Information Criterion). [Code]()
 
@@ -137,22 +137,9 @@ cut -f2 All_models_3.txt > All_models_4_models.txt # list of models
 cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes 
 ```
 
-7. Phylogenetic inferences
+## 7. Gene tree inferences with adaptive RAxML-NG
 
-To estimate gene trees, we begin by selecting an appropriate nucleotide substitution model using IQtree. After selecting the model, the output from IQtree can be modified for use in RAxML-NG (specifically, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which allows for the extraction and adjustment of the best-fit model from IQtree log files. Gene tree estimation is then conducted using maximum likelihood methods in adaptive RAxML-NG, with the option to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and to implement machine learning techniques for handling large datasets.
-
-IQtree is also applicable for estimating both gene and species trees; I employed it for comparative analysis. The culmination of these steps produces gene trees that are subsequently utilised for species tree estimation via [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I applied the wASTRAL-h method for species tree estimation, introducing a novel family of weighting schemes for quartet-based analyses. These weighting schemes include:
-- Weighting quartets by terminal branch length (wASTRAL-bl)
-- Weighting by internal branch support (wASTRAL-s)
-- A combination of both (wASTRAL-h)
-
-Among these methods, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only enhanced accuracy but also revealed subtle patterns within the data, paving the way for further advancements in species tree estimation methods. For additional information, see [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
-
-## IQTree http://www.iqtree.org/doc/ - Script (10IQtree.bash)
-
-## RAxML-NG Adaptive - Script (11RAxML-NG-adaptive.bash):
-
-I chose RAxML-NG adaptive for phylogenetic inference due to its significant advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
+I chose RAxML-NG adaptive for phylogenetic inference due to its advantages over the standard non-adaptive version. Maximum likelihood analyses in phylogenetics rely on heuristic tree searches across vast search spaces, which often yield multiple, topologically distinct trees with substantial differences in log-likelihood scores, depending on the dataset.
 
 The adaptive version of RAxML-NG improves this process by adjusting the search strategy based on the dataset's predicted difficulty, as introduced by [Haag et al. 2022](https://doi.org/10.1093/molbev/msac254). For straightforward datasets, the non-adaptive version converges quickly, while the adaptive version can terminate earlier, saving time without sacrificing accuracy. In contrast, for challenging datasets, the adaptive strategy efficiently identifies one of the multiple equally likely topologies, thus reducing analysis time. For datasets of intermediate difficulty, the adaptive approach flexibly adjusts the search depth only when necessary, ensuring an efficient balance between thoroughness and speed.
 
