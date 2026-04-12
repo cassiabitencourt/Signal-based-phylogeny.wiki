@@ -100,9 +100,6 @@ sed -e 's/.fasta.log//g' \
     -e 's/ Corrected Akaike Information Criterion: //g' All_models.txt > All_models_2.txt
 ```
 
-### Step 3: Review model names
-Extract and sort the models to identify any inconsistencies with the RAxML-NG naming conventions.
-
 ```
 # identify inconsistencies between IQTree with the RAxML-NG models
 cut -f2 All_models_2.txt > All_models_2_models.txt
