@@ -146,7 +146,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ## 9. Bootstrap support estimates
 
-The EBG tool predicts nonparametric Felsenstein bootstrap support for phylogenies from RAxML-NG. For more information on EBG, see the documentation [here](https://github.com/wiegertj/EBG/wiki). 
+The [EBG - Educated Bootstrap Guesser](https://github.com/wiegertj/EBG/wiki) was developed to handle predicts nonparametric Felsenstein bootstrap support (FBS) for large datasets and we used here to predict the FBS through gene trees produced by adaptive RAxML-NG. For more information on how to interpret EBG outputs, see [Results and Interpretation here](https://github.com/wiegertj/EBG/wiki/Results-and-Interpretation). 
 
 
 ## Extracting difficult-to-analyse genes from RAxML log files - Script (13hard-to-analyse-genes-extraction.bash):
