@@ -179,6 +179,14 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ```
 
+>However, there is now an alternative option in [PhyKIT](https://jlsteenwyk.com/PhyKIT/usage/index.html#root-tree), but it does not force the outgroup to be monophyletic. Therefore, you may find them to be non-monophyletic.
+
+```
+
+
+
+```
+
 ## Contributions  
 **Cássia Bitencourt | Kew Research Fellow** | [Royal Botanic Gardens, Kew](https://www.kew.org/science)    
 [Trait, Diversity and Function](https://www.kew.org/science/our-science/departments/trait-diversity-and-function), [Character Evolution Team](https://www.kew.org/science/our-science/departments/trait-diversity-and-function/character-evolution) and [Antonelli Lab](https://antonelli-lab.net)
