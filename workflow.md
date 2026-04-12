@@ -174,9 +174,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 >There are two main tools we would recommend to root species trees, here we used 19 outgroups to do so. If you would like to force the outgroups to be monophyletic, use phyx package for this purpose. See the [phyx option](https://github.com/FePhyFoFum/phyx/wiki/Program-list). Below is an example of command used:
 
 ```
-
 /opt/homebrew/bin/pxrr -t Apocynaceae_final_RAxML_allcleanebg.tre -g Utania_racemosa_PAFTOL005230,Chironia_baccifera_PAFTOL005228,Gelsemium_elegans_SRR12009649,Psychotria_borbonica_PAFTOL021587,Schizocolea_linderi_PAFTOL005887,Plocama_calabrica_PAFTOL021615,Ophiorrhiza_winkleri_PAFTOL005263,Luculia_pinceana_PAFTOL005309,Didymosalpinx_norae_PAFTOL021419,Antonia_ovata_PAFTOL005873,Strychnos_splendens_PAFTOL005235,Neuburgia_corynocarpa_PAFTOL007837,Spigelia_pulchella_PAFTOL005874,Geniostoma_borbonicum_PAFTOL006558 > SpeciesTree_PxrrRooted_Apocynaceae_final_RAxML_allcleanebg.tre
-
 ```
 
 >However, there is now an alternative option in [PhyKIT](https://jlsteenwyk.com/PhyKIT/usage/index.html#root-tree), but it does not force the outgroup to be monophyletic. Therefore, you may find them to be non-monophyletic. First, you need to create a plain text file with all the taxa you want to use as outgroups, to do so we used this command:
