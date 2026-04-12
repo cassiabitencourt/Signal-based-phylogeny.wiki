@@ -65,10 +65,10 @@ done
 ## 6. Cleaning
 >This is a key step after the alignment process, as it allows for the automatic exclusion of gaps, as well as through a user-defined threshold; furthermore, spurious sequences and/or rogue species can be excluded at this stage. The degree of cleaning required will depend primarily on the taxonomic scale and the distance between taxa. At the order (e.g. Gentianales) and family level (e.g. Apocynaceae), cleaning tends to be more complex than between species within the same genus. Therefore, at the family level (as in our study here), we recommend four subsequent steps, as suggested by Sidonie Bellot [here](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md#3-spot-alignment-issues-and-clean-alignments).  
 
-* We first ran [optrimal]()
-* In the second step we implemented [CIAlign]() 
-* Then, we used [TAPER]() 
-* Finally, we recommend to run [optrimal]() through TAPER output files
+* First, we ran [optrimal](https://github.com/keblat/bioinfo-utils/blob/master/docs/advice/scripts/optrimAl.txt), an updated script to prevent information loss during trimming. To do this, it tests different [trimal](https://vicfero.github.io/trimal/) thresholds based on parsimony informative sites and the amount of data loss.
+* In the second step we implemented [CIAlign](https://github.com/KatyBrown/CIAlign), that removes noise sources from alignments (for example, removes sequences above a divergence threshold level relative to other samples, cuts off misaligned sequence ends, removes short sequences, and excludes columns that contain only gaps). 
+* Then, we used [TAPER](https://github.com/chaoszhang/TAPER) that allows for error searching in small part of alignments for each species. It adjusts its null expectations by sites and species and, in doing so, attempts to distinguish real heterogeneity (signal) from errors (noise). In this way, it removes little data and finds useful to species scale comparison. 
+* Finally, we recommend to run optrimal] once again through TAPER output files.
 
 >If necessary changing the aligned file extension before further phylogenetic inferences, use the following command:
 
