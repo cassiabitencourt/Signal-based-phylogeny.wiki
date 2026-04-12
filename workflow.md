@@ -183,9 +183,32 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ```
 
+# first you need to create a plain text file with all taxa you would like as outgroups
 
+phykit tip_labels species_tre.tre > toroot
 
 ```
+
+>After delete all ingroups (here Apocynaceae species), our toroot file looks like:
+`Gelsemiaceae_Gelsemieae_na_Gelsemium_elegans_SRR_12009649
+Gentianaceae_Chironieae_na_Chironia_baccifera_ERR_5033620
+Gentianaceae_Helieae_na_Macrocarpaea_stenophylla_ERR_5033623
+Gentianaceae_Potalieae_na_Utania_racemosa_ERR_5034753
+Gentianaceae_na_na_Exacum_exiguum_ERR_5033621
+Gentianaceae_na_na_Voyria_aurantiaca_ERR_5033624
+Loganiaceae_Antonieae_na_Antonia_ovata_ERR_5033804
+Loganiaceae_Loganieae_na_Geniostoma_borbonicum_ERR_5034022
+Loganiaceae_Spigelieae_na_Spigelia_pulchella_ERR_5034794
+Loganiaceae_Strychneae_na_Neuburgia_corynocarpa_ERR_5034931
+Loganiaceae_Strychneae_na_Strychnos_splendens_ERR_5033625
+Rubiaceae_Colletoecemateae_Rubioideae_Colletoecema_tortistilum_ERR_5033630
+Rubiaceae_Luculieae_NA_Luculia_pinceana_ERR_5033658
+Rubiaceae_Octotropideae_Dialypetalanthoideae_Didymosalpinx_norae_ERR_7622028
+Rubiaceae_Ophiorrhizeae_Rubioideae_Ophiorrhiza_winkleri_ERR_5033642
+Rubiaceae_Perameae_Rubioideae_Perama_dichotoma_ERR_5033646
+Rubiaceae_Psychotrieae_Rubioideae_Psychotria_borbonica_ERR_7622107
+Rubiaceae_Putorieae_Rubioideae_Plocama_calabrica_ERR_7622120
+Rubiaceae_Schizocoleeae_Rubioideae_Schizocolea_linderi_ERR_5033809`
 
 ## Contributions  
 **Cássia Bitencourt | Kew Research Fellow** | [Royal Botanic Gardens, Kew](https://www.kew.org/science)    
