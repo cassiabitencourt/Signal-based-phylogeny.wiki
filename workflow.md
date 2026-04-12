@@ -147,14 +147,17 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 >The [EBG - Educated Bootstrap Guesser](https://github.com/wiegertj/EBG/wiki) was developed to handle predicts nonparametric Felsenstein bootstrap support (FBS) for large datasets and we used here to predict the FBS through gene trees produced by adaptive RAxML-NG. For more information on how to interpret EBG outputs, see [Results and Interpretation here](https://github.com/wiegertj/EBG/wiki/Results-and-Interpretation). [Code]()
 
-## 10. Extracting _signal-bearing_ and _noise-genes_
+## 10. Extract _signal-bearing_ and _noise-genes_
  
 >In the log files originated from the adaptive RAxML-NG, we can get the list of those that lack sufficient phylogenetic signal  through the definition named "Hard-to-analyse genes". The RAxML-NG implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-genes_. We used the WARNING, "This dataset is considered hard-to-analyze" as hook to split _noise-genes_ from _signal-bearing genes_ to two different single plain text files. [Code]()
 
-## 11. Summary methods for species trees
+## 11. Summarise the scores
 
 
-## 12. Rooting the species tree
+## 13. Summary methods for species trees
+
+
+## 14. Rooting the species tree
 
 In this study, we utilised 14 species as outgroups to root the species tree. We employed the phyx package for this purpose. For more information on the current programmes and their usage within phyx, please visit: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Below is the command used to date the Apocynaceae species tree.
 
