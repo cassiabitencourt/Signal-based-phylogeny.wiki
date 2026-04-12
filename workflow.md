@@ -146,64 +146,14 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ## 9. Bootstrap support estimates
 
-The [EBG - Educated Bootstrap Guesser](https://github.com/wiegertj/EBG/wiki) was developed to handle predicts nonparametric Felsenstein bootstrap support (FBS) for large datasets and we used here to predict the FBS through gene trees produced by adaptive RAxML-NG. For more information on how to interpret EBG outputs, see [Results and Interpretation here](https://github.com/wiegertj/EBG/wiki/Results-and-Interpretation). 
+The [EBG - Educated Bootstrap Guesser](https://github.com/wiegertj/EBG/wiki) was developed to handle predicts nonparametric Felsenstein bootstrap support (FBS) for large datasets and we used here to predict the FBS through gene trees produced by adaptive RAxML-NG. For more information on how to interpret EBG outputs, see [Results and Interpretation here](https://github.com/wiegertj/EBG/wiki/Results-and-Interpretation). [Code]()
 
 
-## Extracting difficult-to-analyse genes from RAxML log files - Script (13hard-to-analyse-genes-extraction.bash):
+## 10. Extracting _signal-bearing_ and _noise-genes_ 
 
 Hard-to-analyse genes, as defined by RAxML-NG Adaptive, are those that lack sufficient phylogenetic signal based on various phylogenetic properties, quantified through Pythia (see [PyPythia](https://github.com/tschuelia/PyPythia)). In this study, I constructed the species tree both with and without these genes to assess their impact on phylogenetic relationships. 
 
-```
-#!/bin/bash
-#
-# We retained hard-to-analyze genes, using 'analyze' with a 'z' to match the spelling in the RAxML output log file
-# List the files and save the names to hard-to-analyze.txt
-ls raxml_*.raxml.log > hard-to-analyze.txt
 
-# Clear genes.txt to ensure it's empty at the start
-> genes.txt
-
-# For each file listed in hard-to-analyze.txt
-while read f; do
-    if grep -q "hard-to-analyze" "$f"; then
-        hard_to_analyze_line=$(grep "hard-to-analyze" "$f")
-        alignment_line=$(grep "Reading alignment from file: .*\.fasta" "$f" | head -n 1)
-        
-        # Combine both lines into a single line
-        echo -e "${hard_to_analyze_line}\t${alignment_line}" >> genes.txt
-    else
-        # Add an empty line if "hard-to-analyze" is not found
-        echo -e "" >> genes.txt
-    fi
-done < hard-to-analyze.txt
-
-# Combine the file names with the output in genes.txt
-paste -d "\t" hard-to-analyze.txt genes.txt > All_genes.txt
-
-# Remove the intermediate files
-rm hard-to-analyze.txt genes.txt
-
-```
-
-To exclude hard-to-analyse genes, create a new directory named `no-hard-to-analyse-genes`. Copy all genes that are not classified as hard-to-analyse into this directory. For instance, you can do this within the `raxml/` directory.
-
-```
-mkdir no-hard-to-analyse-genes
-cd BS/
-cp *_ebg_median_support_prediction.newick no-hard-to-analyse-genes/
-cd ..
-cd no-hard-to-analyse-genes/
-
-```
-
-To remove all genes specified in the file "All_genes.txt", use the command `rm`.
-
-```
-rm 4471_ebg_median_support_prediction.newick
-
-```
-
-In this case, the gene was targeted in the `All_genes.txt` file.
 
 ### Species Tree Using Weighted ASTRAL - Script (14wastral_full.bash):
 
