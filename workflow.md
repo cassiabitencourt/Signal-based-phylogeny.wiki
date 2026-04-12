@@ -155,57 +155,10 @@ Hard-to-analyse genes, as defined by RAxML-NG Adaptive, are those that lack suff
 
 
 
-### Species Tree Using Weighted ASTRAL - Script (14wastral_full.bash):
-
-We utilised wASTRAL to estimate the species tree, employing the `-h` version to reduce the influence of quartets with low support and long terminal branches. 
+## 11. Summary methods for species trees
 
 
-```
-
-#!/bin/bash
-#
-#SBATCH --chdir=/path/raxml/BS             
-#SBATCH --job-name=wastral                 
-#SBATCH --partition=long                   
-#SBATCH --ntasks=1                         
-#SBATCH --cpus-per-task=2                  
-#SBATCH --mem=8G                           
-#SBATCH --mail-user=email@kew.org          
-#SBATCH --mail-type=END,FAIL             
-
-WASTRAL_EXEC=/path/apps/ASTER-MacOS/bin/wastral
-
-$WASTRAL_EXEC --mode 1 -R --support 3 -o /path/raxml/BS/NTraxml_allebg_wastral.full.tre /
--i /path/raxml/BS/gene-trees_RAxML_allebg.trees 2> NTraxml.allebg_wastral.log
-
-```
-
-Now, with no wASTRAL annotation:
-
-```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/raxml/BS       
-#SBATCH --job-name=wastral           
-#SBATCH --partition=long             
-#SBATCH --ntasks=1                   
-#SBATCH --cpus-per-task=4            
-#SBATCH --mem=24G                    
-#SBATCH --mail-user=email@kew.org   
-#SBATCH --mail-type=END,FAIL         
-
-# Path to the wASTRAL executable
-WASTRAL_EXEC=/path/apps/ASTER-MacOS/bin/wastral
-
-# Run wASTRAL
-$WASTRAL_EXEC \
- -o /path/raxml/BS/raxml_allebg_wastral.s0.full.tre \   
- -i /path/raxml/BS/gene-trees_RAxML_allebg.trees \      
- 2> raxml.allebg_wastral.s0.log                         
- 
-```
-
-## Rooting the species tree
+## 12. Rooting the species tree
 
 In this study, we utilised 14 species as outgroups to root the species tree. We employed the phyx package for this purpose. For more information on the current programmes and their usage within phyx, please visit: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Below is the command used to date the Apocynaceae species tree.
 
