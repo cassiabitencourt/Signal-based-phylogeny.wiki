@@ -214,7 +214,7 @@ In this study, we utilised 14 species as outgroups to root the species tree. We 
 
 ```
 
-## Contibutions  
+## Contributions  
 Cássia Bitencourt  
 Kew Research Fellow, [Trait, Diversity and Function](https://www.kew.org/science/our-science/departments/trait-diversity-and-function), Royal Botanic Gardens, Kew  
 
