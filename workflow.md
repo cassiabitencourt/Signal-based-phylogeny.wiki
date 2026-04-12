@@ -167,7 +167,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 [Code]() - unweighted ASTRAL (--mode 4)
 
-[Code]() - s0 (no annotations)
+[Code](https://github.com/cassiabitencourt/Signal-based-phylogeny/blob/main/Scripts/local/wastral_s0.sh) - s0 (no annotations)
 
 ## 13. Rooting the species tree
 
