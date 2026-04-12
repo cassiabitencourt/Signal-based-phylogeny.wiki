@@ -78,75 +78,14 @@ for file in *_taper.fasta.aln; do
 done
 ```
 
-## 7. Phylogenetic inferences
+## 7. Substitution Model Estimates
 
-To estimate gene trees, we begin by selecting an appropriate nucleotide substitution model using IQtree. After selecting the model, the output from IQtree can be modified for use in RAxML-NG (specifically, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which allows for the extraction and adjustment of the best-fit model from IQtree log files. Gene tree estimation is then conducted using maximum likelihood methods in adaptive RAxML-NG, with the option to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and to implement machine learning techniques for handling large datasets.
+>We used IQ-TREE2 to estimate substitutions models for the A353 loci. As described in the article, the best-fit model for each gene was selected based on the AICc (i.e. Corrected Akaike Information Criterion). [Code]()
 
-IQtree is also applicable for estimating both gene and species trees; I employed it for comparative analysis. The culmination of these steps produces gene trees that are subsequently utilised for species tree estimation via [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I applied the wASTRAL-h method for species tree estimation, introducing a novel family of weighting schemes for quartet-based analyses. These weighting schemes include:
-- Weighting quartets by terminal branch length (wASTRAL-bl)
-- Weighting by internal branch support (wASTRAL-s)
-- A combination of both (wASTRAL-h)
-
-Among these methods, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only enhanced accuracy but also revealed subtle patterns within the data, paving the way for further advancements in species tree estimation methods. For additional information, see [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
-
-## IQTree http://www.iqtree.org/doc/ - Script (10IQtree.bash)
-
-### Estimate model of nucleotide substitution
-
-This script automates the phylogenetic analysis of gene alignments using IQ-TREE2. It processes 50 genes in parallel through an array job, allowing up to 10 tasks to run simultaneously. For each gene, the script identifies the input alignment file, selects the best-fit nucleotide substitution model using ModelFinder (based on AICc), and constructs a maximum-likelihood tree with 1000 ultrafast bootstrap replicates to support the branches.
-
-The script optimises resource usage by determining the appropriate number of threads automatically. It can overwrite existing outputs, although users may choose to delete them if they prefer not to overwrite. Once the analysis is complete, all results are copied to a folder named "IQtree" for downstream analyses.
+> After the estimates, we needed to create a list of genes and best-fit models from IQ-TREE log files before further phylogenetic inferences.
 
 ```
-#!/bin/bash
-#
-#SBATCH --chdir=/path/IQtree            
-#SBATCH --job-name=iqtree                
-#SBATCH --partition=medium               
-#SBATCH --array=1-50%10                  
-#SBATCH --cpus-per-task=10               
-#SBATCH --mem=3G                         
-#SBATCH --mail-user=email@kew.org       
-#SBATCH --mail-type=END,FAIL             
-
-echo $SLURM_ARRAY_TASK_ID                
-
-# Extract the gene name corresponding to the current array task ID from a list
-name=$(awk -v lineid=$SLURM_ARRAY_TASK_ID 'NR==lineid{print;exit}' /path/scripts/Gene_names.txt)
-
-echo $name                               
-
-# Run IQ-TREE with the following options:
-iqtree2 \
-  -s "$name"_taper_r_cT.fasta.aln        
-  -m MFP                                 
-  -AICc                                  
-  --prefix "$name"                      
-  -B 1000                               
-  -T AUTO                                
-  -redo                                  
-
-# Copy all generated results to the desired directory
-parallel 'cp -r {} /path/IQtree/' ::: *   
-#parallel 'cp {} /path/IQtree/' ::: *      
-
-```
-
-## Extracting and formatting models from IQ-TREE log files
-
-### Step 1: Extracting
-To extract the best-fit models for all alignments, navigate to the directory containing the IQ-TREE output files and execute the following commands:
-
-```
-ls *.log > file_names.txt
-while read f; do grep "Best-fit model" $f; done < file_names.txt >> models.txt
-paste -d "\t" file_names.txt models.txt > All_models.txt
-rm file_names.txt models.txt
-
-```
-or/and
-
-```
+# extracting the information
 ls *.log > file_names.txt
 while read f; do grep "Corrected Akaike Information Criterion: " $f; done < file_names.txt >> models.txt
 paste -d "\t" file_names.txt models.txt > All_models.txt
@@ -154,19 +93,8 @@ rm file_names.txt models.txt
 
 ```
 
-This generates a file named All_models.txt, which includes the log file names along with their corresponding best-fit models.
-
-### Step 2: Format the model list
-To retain only the alignment file names along with their best-fit models, execute the command below:
-
 ```
-sed -e 's/.fasta.log//g' \
-    -e 's/Best-fit model: //g' \
-    -e 's/ chosen according to BIC//g' All_models.txt > All_models_2.txt
-```
-or/and
-
-```
+# removing unwanted information from files
 sed -e 's/.fasta.log//g' \
     -e 's/Corrected Akaike Information Criterion: //g' \
     -e 's/ Corrected Akaike Information Criterion: //g' All_models.txt > All_models_2.txt
@@ -176,18 +104,14 @@ sed -e 's/.fasta.log//g' \
 Extract and sort the models to identify any inconsistencies with the RAxML-NG naming conventions.
 
 ```
+# identify inconsistencies between IQTree with the RAxML-NG models
 cut -f2 All_models_2.txt > All_models_2_models.txt
 sort -u All_models_2_models.txt > All_models_2_models_su.txt
 
 ```
 
-To review the models manually, open the All_models_2_models_su.txt file in Excel. Identify any model names that require adjustment for compatibility with RAxML-NG.
-
-### Step 4: Edit model names for compatibility
-
-Create a command to replace any incompatible model names. For instance:
-
 ```
+# replace incompatible models by tools supported by RAxML-NG
 sed -e 's/GTR/GTR/g' \
     -e 's/HKY/HKY/g' \
     -e 's/K2P/K80/g' \
@@ -210,16 +134,24 @@ sed -e 's/GTR/GTR/g' \
     -e 's/TVM/TVM/g' All_models_2.txt > All_models_3.txt
 ```
 
-If additional models need manual adjustments in RAxML-NG, edit the All_models_3.txt file directly and save it as All_models_4.txt. More details, please check Sidonie Bellot's [GitHub](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md#4-estimate-gene-trees)
-
-### Step 5: Generate separate lists
-Split the formatted list into two files: one for models and one for gene names, for use in RAxML-NG.
-
 ```
-cut -f2 All_models_3.txt > All_models_4_models.txt
-cut -f1 All_models_3.txt > All_models_4_names.txt
-
+# split the file All_models_3.txt into models and gene names lists, for use in the next steps.
+cut -f2 All_models_3.txt > All_models_4_models.txt # list of models
+cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes 
 ```
+
+7. Phylogenetic inferences
+
+To estimate gene trees, we begin by selecting an appropriate nucleotide substitution model using IQtree. After selecting the model, the output from IQtree can be modified for use in RAxML-NG (specifically, the adaptive version; [Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053)), which allows for the extraction and adjustment of the best-fit model from IQtree log files. Gene tree estimation is then conducted using maximum likelihood methods in adaptive RAxML-NG, with the option to generate bootstrap replicates through [EBG](https://github.com/wiegertj/EBG) and to implement machine learning techniques for handling large datasets.
+
+IQtree is also applicable for estimating both gene and species trees; I employed it for comparative analysis. The culmination of these steps produces gene trees that are subsequently utilised for species tree estimation via [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md). I applied the wASTRAL-h method for species tree estimation, introducing a novel family of weighting schemes for quartet-based analyses. These weighting schemes include:
+- Weighting quartets by terminal branch length (wASTRAL-bl)
+- Weighting by internal branch support (wASTRAL-s)
+- A combination of both (wASTRAL-h)
+
+Among these methods, wASTRAL-h demonstrated the highest accuracy and consistently outperformed unweighted ASTRAL. This approach not only enhanced accuracy but also revealed subtle patterns within the data, paving the way for further advancements in species tree estimation methods. For additional information, see [wASTRAL-h method](https://doi.org/10.1093/molbev/msac215).
+
+## IQTree http://www.iqtree.org/doc/ - Script (10IQtree.bash)
 
 ## RAxML-NG Adaptive - Script (11RAxML-NG-adaptive.bash):
 
