@@ -182,15 +182,14 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 >However, there is now an alternative option in [PhyKIT](https://jlsteenwyk.com/PhyKIT/usage/index.html#root-tree), but it does not force the outgroup to be monophyletic. Therefore, you may find them to be non-monophyletic.
 
 ```
-
 # first you need to create a plain text file with all taxa you would like as outgroups
-
 phykit tip_labels species_tre.tre > toroot
-
 ```
 
 >After delete all ingroups (here Apocynaceae species), our toroot file looks like:
-`Gelsemiaceae_Gelsemieae_na_Gelsemium_elegans_SRR_12009649
+
+```
+Gelsemiaceae_Gelsemieae_na_Gelsemium_elegans_SRR_12009649
 Gentianaceae_Chironieae_na_Chironia_baccifera_ERR_5033620
 Gentianaceae_Helieae_na_Macrocarpaea_stenophylla_ERR_5033623
 Gentianaceae_Potalieae_na_Utania_racemosa_ERR_5034753
@@ -208,7 +207,8 @@ Rubiaceae_Ophiorrhizeae_Rubioideae_Ophiorrhiza_winkleri_ERR_5033642
 Rubiaceae_Perameae_Rubioideae_Perama_dichotoma_ERR_5033646
 Rubiaceae_Psychotrieae_Rubioideae_Psychotria_borbonica_ERR_7622107
 Rubiaceae_Putorieae_Rubioideae_Plocama_calabrica_ERR_7622120
-Rubiaceae_Schizocoleeae_Rubioideae_Schizocolea_linderi_ERR_5033809`
+Rubiaceae_Schizocoleeae_Rubioideae_Schizocolea_linderi_ERR_5033809
+```
 
 ## Contributions  
 **Cássia Bitencourt | Kew Research Fellow** | [Royal Botanic Gardens, Kew](https://www.kew.org/science)    
