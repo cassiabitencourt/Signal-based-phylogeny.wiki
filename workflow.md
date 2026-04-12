@@ -154,10 +154,10 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 ## 11. Summarise the scores
 
 
-## 13. Summary methods for species trees
+## 12. Summary methods for species trees
 
 
-## 14. Rooting the species tree
+## 13. Rooting the species tree
 
 In this study, we utilised 14 species as outgroups to root the species tree. We employed the phyx package for this purpose. For more information on the current programmes and their usage within phyx, please visit: https://github.com/FePhyFoFum/phyx/wiki/Program-list. Below is the command used to date the Apocynaceae species tree.
 
