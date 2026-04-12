@@ -43,7 +43,7 @@
 >If you will use an older version of [hybpiper](https://github.com/mossmatters/HybPiper), you will need ensure your raw data is in the correct format to your script: e.g. **Adenium_obesum_PAFTOL_004037_R1.fastq.gz** and **Adenium_obesum_PAFTOL_004037_R2.fastq.gz**. Here we implemented the up-to-date version called [hybpiper-nf](https://github.com/chrisjackson-pellicle/hybpiper-nf) - so, this tool automatically recognise the names_list from your input format (i.e. `_R*.fastq.gz` or `.fastq.gz`). Notice the previous examples may be useful anyway.     
   
 ## 2. Checking the number of reads
->There are several steps that can provide insight into data quality control. The first step is to assess the number of reads in your raw data. This assessment helps identify which files meet your expectations for further processing. Usually, to avoid including unwanted taxa in your study, it is not useful to retain files with less than 20,000 reads for further quality checks. [Code]()
+>There are several steps that can provide insight into data quality control. The first step is to assess the number of reads in your raw data. This assessment helps identify which files meet your expectations for further processing. Usually, to avoid including unwanted taxa in your study, it is not useful to retain files with less than 20,000 reads for further quality checks. Usually the raw data is found in a folder within the cluster (except for small datasets). [Code](https://github.com/cassiabitencourt/Signal-based-phylogeny/blob/main/Scripts/slurms/2.raw.reads.count.sh)
 
 ## 3. Quality Control
 >Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. [Code]()
