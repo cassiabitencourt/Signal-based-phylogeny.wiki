@@ -179,10 +179,9 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ```
 
->However, there is now an alternative option in [PhyKIT](https://jlsteenwyk.com/PhyKIT/usage/index.html#root-tree), but it does not force the outgroup to be monophyletic. Therefore, you may find them to be non-monophyletic.
+>However, there is now an alternative option in [PhyKIT](https://jlsteenwyk.com/PhyKIT/usage/index.html#root-tree), but it does not force the outgroup to be monophyletic. Therefore, you may find them to be non-monophyletic. First, you need to create a plain text file with all the taxa you want to use as outgroups, to do so we used this command:
 
 ```
-# First, you need to create a plain text file with all the taxa you want to use as outgroups, to do so we used this command:
 phykit tip_labels species_tre.tre > toroot
 ```
 
