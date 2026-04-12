@@ -149,7 +149,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ## 10. Extracting _signal-bearing_ and _noise-genes_
  
->In the log files originated from the adaptive RAxML-NG, we can get the list of those that lack sufficient phylogenetic signal  through the definition named "Hard-to-analyse genes". The RAxML-NG implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-genes_. We used the WARNING, "This dataset is considered hard-to-analyze" as hook to split _noise-genes_ from _signal-bearing genes_ to two different single plain text files. 
+>In the log files originated from the adaptive RAxML-NG, we can get the list of those that lack sufficient phylogenetic signal  through the definition named "Hard-to-analyse genes". The RAxML-NG implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-genes_. We used the WARNING, "This dataset is considered hard-to-analyze" as hook to split _noise-genes_ from _signal-bearing genes_ to two different single plain text files. [Code]()
 
 ## 11. Summary methods for species trees
 
