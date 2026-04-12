@@ -155,7 +155,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 >In adaptive RAxML-NG, a predicted difficulty score is also assigned to each gene — here, we use these scores to obtain the general average score for each dataset (i.e., _signal-bearing genes_ and _noise genes_). The "Predicted Difficulty" WARNING was used in this script as a hook to obtain the individual scores per gene by looping all log files. [Code]()
 
 ## 12. Summary methods for species trees
-
+>We builtd the species trees based on the coalescent model via [ASTRAL](https://arxiv.org/pdf/1904.03826) and latest versions implemented within the [ASTER PhyloSuite](https://github.com/chaoszhang/ASTER). We implemented the [weighted ASTRAL](https://github.com/chaoszhang/ASTER/blob/master/tutorial/wastral.md), which accounts for both, branch lengths and support to improve accuracy. See the comparisons [here](https://academic.oup.com/mbe/article/39/12/msac215/6750035).
 
 ## 13. Rooting the species tree
 
