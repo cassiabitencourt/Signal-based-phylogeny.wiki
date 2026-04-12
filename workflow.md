@@ -210,6 +210,12 @@ Rubiaceae_Putorieae_Rubioideae_Plocama_calabrica_ERR_7622120
 Rubiaceae_Schizocoleeae_Rubioideae_Schizocolea_linderi_ERR_5033809
 ```
 
+>Then you need only to root the species tree. It will automatically save a tree with the extension .rooted:
+
+```
+phykit root_tree species_tree.tre -r toroot
+```
+
 ## Contributions  
 **Cássia Bitencourt | Kew Research Fellow** | [Royal Botanic Gardens, Kew](https://www.kew.org/science)    
 [Trait, Diversity and Function](https://www.kew.org/science/our-science/departments/trait-diversity-and-function), [Character Evolution Team](https://www.kew.org/science/our-science/departments/trait-diversity-and-function/character-evolution) and [Antonelli Lab](https://antonelli-lab.net)
