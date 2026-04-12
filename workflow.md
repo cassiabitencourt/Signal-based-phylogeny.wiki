@@ -222,7 +222,7 @@ In this study, we utilised 14 species as outgroups to root the species tree. We 
 
 **Citation:** xxxxx  
 
-I would like to dedicate my deepest thanks to my co-developers **Sidonie Bellot, Mohammad Vatanparast, Oscar A. Pérez-Escobar, and Rowan Schley** for their kind assistance and teachings in bioinformatics. Thank you very much, my friends!
+I would like to dedicate my deepest thanks to the co-developers **Sidonie Bellot, Mohammad Vatanparast, Oscar A. Pérez-Escobar, and Rowan Schley** for their kind assistance and teachings in bioinformatics. Thank you very much, my friends!
 
 For more phylogenomics, please refer to the following links:
 - Sidonie Bellot: [GitHub Link](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md)
