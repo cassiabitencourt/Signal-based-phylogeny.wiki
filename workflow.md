@@ -214,8 +214,7 @@ phykit root_tree species_tree.tre -r toroot
 ```
 
 ## Contributions  
-**Cássia Bitencourt | Kew Research Fellow** at [Trait, Diversity and Function Department](https://www.kew.org/science/our-science/departments/trait-diversity-and-function) | [Royal Botanic Gardens, Kew](https://www.kew.org/science)    
-[Character Evolution Team](https://www.kew.org/science/our-science/departments/trait-diversity-and-function/character-evolution) and [Antonelli Lab](https://antonelli-lab.net)
+**Cássia Bitencourt | Kew Research Fellow** in the [Trait, Diversity and Function Department](https://www.kew.org/science/our-science/departments/trait-diversity-and-function) | [Royal Botanic Gardens, Kew](https://www.kew.org/science) | [Character Evolution Team](https://www.kew.org/science/our-science/departments/trait-diversity-and-function/character-evolution) | [Antonelli Lab](https://antonelli-lab.net)
 
 **Any questions?** Feel free to get in touch via c.bitencourt@kew.org  
 
