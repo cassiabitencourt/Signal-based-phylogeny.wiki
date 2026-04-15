@@ -224,4 +224,4 @@ I would like to dedicate my deepest thanks to the co-developers **Sidonie Bellot
 
 For more phylogenomics, please refer to the following links:
 - Sidonie Bellot: [GitHub Link](https://github.com/sidonieB/Workflows/blob/main/3_from_sequences_to_phylogenies.md)
-- Mohammad Vatamparast: [GitHub Link](https://github.com/Smithsonian/Fabaceae_Phylogenomics_workflow.git)
+- Mohammad Vatanparast: [GitHub Link](https://github.com/Smithsonian/Fabaceae_Phylogenomics_workflow.git)
