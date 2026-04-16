@@ -59,6 +59,8 @@ for file in *.FNA; do
 done
 ```
 
+>Ratione: We chose hybpiper-nf because it is an up-to-date and all-in-one tool, with very stable and easy-to-use code for assembling target capture data with accuracy. This nf version stands out for implementing all steps in a single command and the most appriatated tools in my opinion. CAPTUS is also an alternative option, but its main selling point is processing time — CAPTUS is faster. Furthermore, it allows the simultaneous assembly of different sequencing data (e.g., target capture, genome-skimming, and ribosomal), while also taking paralogy into account. I personally don't like mixing different data sources produced in distinct ways — but that's a topic for another discussion.
+
 ## 5. Alignments
 > We recommend you use [MUSCLE5](https://www.nature.com/articles/s41467-022-34630-w) to align your recovered genes. This latest version of MUSCLE is the most up-to-date for large alignments very common in the phylogenomic era. In this study, I did not use ensemble mode to align the 353 loci and instead we implemented the Super5 parameter (i.e. recommended for large datasets), as a result we observed better resolution of sequence heterogeneity in our data. However, ensembles is highly recommended if possible, as it is a time-consuming and computationally demanding jobs. Besides that, it requires a higher `-ulimit` In the original article, the authors demonstrated that ensembles mode helped resolve topologies with low support according to standard tools, increasing bipartition support, which subsequently corrected phylogenetic relationships. [Code]()
 
