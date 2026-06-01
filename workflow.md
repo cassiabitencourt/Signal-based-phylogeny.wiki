@@ -82,7 +82,7 @@ done
 
 ## 7. Substitution model estimates
 
->We used IQ-TREE2 to estimate substitutions models for the A353 loci. As described in the article, the best-fit model for each gene was selected based on the AICc (i.e. Corrected Akaike Information Criterion) which reduce the loss of information. [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/slurms/7.iqtree.models.sh)
+>We used IQ-TREE2 to estimate substitutions models for the A353 loci. As described in the article, the best-fit model for each gene was selected based on the AICc (i.e. Corrected Akaike Information Criterion) which reduce the loss of information. [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/IQtree2_models.sh)
 
 > After the estimates, we needed to create a list of genes and best-fit models from IQ-TREE log files before further phylogenetic inferences.
 
