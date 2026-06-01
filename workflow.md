@@ -151,7 +151,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 ## 10. Extract _signal-bearing_ and _noise-genes_
  
->In the log files originated from the adaptive RAxML-NG, we can get the list of those that lack sufficient phylogenetic signal through the definition named "Hard-to-analyse genes". The RAxML-NG implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-genes_. We used the WARNING, "This dataset is considered hard-to-analyze" as hook to split _noise-genes_ from _signal-bearing genes_ to two different single plain text files. [Code]()
+>In the log files originated from the adaptive RAxML-NG, we can get the list of those that lack sufficient phylogenetic signal through the definition named "Hard-to-analyse genes". The RAxML-NG implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-genes_. We used the WARNING, "This dataset is considered hard-to-analyze" as hook to split _noise-genes_ from _signal-bearing genes_ to two different single plain text files. [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/gettingsignalgenes.sh)
 
 ## 11. Obtain and summarise the datasets difficulty scores
 >In adaptive RAxML-NG, a predicted difficulty score is also assigned to each gene — here, we use these scores to obtain the general average score for each dataset (i.e., _signal-bearing genes_ and _noise genes_). The "Predicted Difficulty" WARNING was used in this script as a hook to obtain the individual scores per gene by looping all log files. Then, we quantified the average score per dataset as following: `sum of scores/number of genes in the dataset = average scores per dataset` [Code]()
