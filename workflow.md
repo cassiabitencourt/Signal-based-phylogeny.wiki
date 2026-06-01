@@ -173,7 +173,9 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/wastral.collall.m4.sh) - unweighted ASTRAL (--mode 4)
 
-[Code](https://github.com/cassiabitencourt/Signal-based-phylogeny/blob/main/Scripts/local/wastral_s0.sh) - s0 (no annotations)
+[Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/wastral.s0.sh) - s0 (no annotations)
+
+>All scripts to run _wASTRAL_ with signal-bearing and all-genes datasets can be found [here](https://github.com/cassiabitencourt/Signal-based-phylogenomics/tree/main/Scripts).
 
 ## 13. Rooting the species tree
 
