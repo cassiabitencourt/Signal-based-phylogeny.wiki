@@ -138,6 +138,7 @@ sed -e 's/GTR/GTR/g' \
 cut -f2 All_models_3.txt > All_models_4_models.txt # list of models
 cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes 
 ```
+>Alternative option see this [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/getting.gene.models.sh)
 
 ## 8. Gene tree inferences with adaptive RAxML-NG
 
