@@ -49,7 +49,7 @@
 >Next step should conducts quality control (QC) checks on raw data  with FastQC and MultiQC, the latter is necessary to summarise the results into a single report. As it depends on raw data, usually this step is more appropriated if run on a cluster. [Code](https://github.com/cassiabitencourt/Signal-based-phylogeny/blob/main/Scripts/slurms/3.data.quality.sequencing.sh)
 
 ## 4. Hybpiper-nf (_all-in-one-tool_)
->The developed pipeline of [hybpiper-nf](https://bsapubs.onlinelibrary.wiley.com/doi/full/10.1002/aps3.11532) is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code]()
+>The developed pipeline of [hybpiper-nf](https://bsapubs.onlinelibrary.wiley.com/doi/full/10.1002/aps3.11532) is now implementing in a single command, from trimming to effectively removing low-quality sequences and adapters in the raw sequencing data to all hybpiper steps (i.e. assemble, stats and recover genes). [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/slurms/4.hybpiper_assembly.sh)
 
 >A single Hybpiper-nf command will directly provide multiple folders as output (e.g., list of names, Trimmomatic outputs, directories of processed genes, statistics summary, and multiple unaligned sequences). A folder containing DNA sequences will have files with the `.FNA` extension for all genes retrieved during hybpiper-nf assembly. For further align them, it may be necessary to use files with the `.fasta` extension. To convert from one format to the other, you can use the following command:
 
