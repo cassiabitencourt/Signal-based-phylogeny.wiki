@@ -150,7 +150,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 
 >The [EBG - Educated Bootstrap Guesser](https://github.com/wiegertj/EBG/wiki) was developed to predict nonparametric Felsenstein bootstrap support (FBS) in large datasets - we used FBS to quantify the support through gene tree branches produced by adaptive RAxML-NG. For more information on how to interpret EBG outputs, see [Results and Interpretation here](https://github.com/wiegertj/EBG/wiki/Results-and-Interpretation). [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/ebg.sh)
 
-## 10. Extract _signal-bearing_ and _noise-bearing genes
+## 10. Extract _signal-bearing_ and _noise-bearing genes_
  
 >In the log files originated from the Adaptive RAxML-NG run, we can get the list of genes lacking sufficient phylogenetic signal through the definition named "Hard-to-analyse genes". The latest version of the RAxML-NG already implements [Pythia](https://github.com/tschuelia/PyPythia) to find _signal-bearing_ versus _noise-bearing genes_. We used the WARNING, "This dataset is considered hard-to-analyze" as a hook to split _noise-genes_ from _signal-bearing genes_ into two different text files. [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/getting.signal.genes.sh)
 
