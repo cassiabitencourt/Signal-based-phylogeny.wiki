@@ -140,7 +140,7 @@ cut -f1 All_models_3.txt > All_models_4_names.txt # list of genes
 ```
 >Alternative option see this [Code](https://github.com/cassiabitencourt/Signal-based-phylogenomics/blob/main/Scripts/local/getting.gene.models.sh)
 
-## 8. Gene tree inferences with adaptive RAxML-NG
+## 8. Gene tree inferences with the Adaptive RAxML-NG
 
 >I chose [the Adaptive RAxML-NG](https://academic.oup.com/mbe/article/40/10/msad227/7296053) for phylogenetic inference due to its advantages over the standard non-adaptive versions. Standard maximum likelihood inferences rely on heuristic tree searches across tree spaces, which often yield multiple distinct gene trees with a large range of differences in log-likelihood scores. The adaptive version of RAxML-NG implemented an adaptive search, which takes into account predicted difficulty score from the empirical data [see Haag et al. 2022](https://doi.org/10.1093/molbev/msac254) and the tree building rely on enough amount phylogenetic signal (= strength) to provide, validate and approve appropriated topology.
 
